@@ -260,7 +260,7 @@ def do_handoff(args) -> int:
     warnings = [f"- {item['kind']}, {frame_text(item['frames'])}, {', '.join(item['parts'])}: {item['message']}" for item in findings]
     text = [f"# Handoff: {args.source.stem}", "", f"Spine {rig.data['skeleton']['spine']}, clip `{args.clip}`, "
             f"{len(rig.frames(args.clip, args.fps)) - 1} frames at {args.fps} fps{', loops' if args.loop else ''}.", "",
-            "## Checked", "", "- A person approved this exact file in the review page.", "- Mesh, draw order and motion checks: no errors."]
+            "## Checked", "", "- The approval file from the review page matches this exact JSON.", "- Mesh, draw order and motion checks: no errors."]
     text += ["", "Warnings still open at approval:", "", *warnings] if warnings else []
     text += ["", "## Not checked", "", "- Import and playback in the game engine", "- Mixing with other clips", "- Performance on a device"]
     text += [f"- {limit}" for limit in rig.limits]

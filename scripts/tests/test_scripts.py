@@ -146,6 +146,9 @@ class Translations(unittest.TestCase):
         install = [[line for line in page[0] if " plugin " in line] for page in (english, vietnamese)]
         self.assertEqual(*install)
         self.assertGreaterEqual(len(install[0]), 4)
+        npm = [re.findall(r"^npm .*", (SCRIPTS.parent / name).read_text(encoding="utf-8"), re.M) for name in ("README.md", "README.vi.md")]
+        self.assertEqual(*npm)
+        self.assertTrue(npm[0])
 
 
 if __name__ == "__main__":

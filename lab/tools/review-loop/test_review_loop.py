@@ -159,6 +159,87 @@ class CompareTests(unittest.TestCase):
             clip["drawOrder"] = clip["drawOrder"][:1] + [{"time": 0.6667}, {"time": 0.8, "offsets": [{"slot": "tag", "offset": -2}]}]
         self.assertEqual(self.compare(order)["outside"], [])
 
+    def outside(self, change, setup=lambda clip, data: None, frames=(15, 30), part="tag"):
+        """What is reported when the marked part also moves as asked."""
+        before, after = skeleton(), skeleton()
+        for data in (before, after):
+            setup(data["animations"]["wave"], data)
+        self.turn_tag(after["animations"]["wave"], after)
+        change(after["animations"]["wave"], after)
+        marks = {"clip": "wave", "fps": 30, "marks": [{"frames": list(frames), "parts": [part], "note": ""}]}
+        return loop.compare(pose.Rig(before), pose.Rig(after), marks)["outside"]
+
+    def test_a_mark_does_not_cover_what_the_part_is_made_of(self):
+        def image(data):
+            return data["skins"][0]["attachments"]["tag"]["tag"]
+        layout, shape = "skin default: image, color or mesh layout of tag/tag changed", "skin default: size, position or vertices of tag/tag changed"
+        setup = "tag: setup bone, image or color changed"
+        cases = {
+            "image": (lambda clip, data: image(data).update(path="other"), layout),
+            "image color": (lambda clip, data: image(data).update(color="ff0000ff"), layout),
+            "blend mode": (lambda clip, data: data["slots"][2].update(blend="additive"), "tag: blend changed"),
+            "dark color": (lambda clip, data: data["slots"][2].update(dark="ff0000"), "tag: dark changed"),
+            "size": (lambda clip, data: image(data).update(width=60), shape),
+            "slot color": (lambda clip, data: data["slots"][2].update(color="ff0000ff"), setup),
+            "slot bone": (lambda clip, data: data["slots"][2].update(bone="hand"), setup),
+            "setup image": (lambda clip, data: data["slots"][2].update(attachment=None), setup),
+            "bone": (lambda clip, data: data["bones"][3].update(x=25), "bone tag: setup pose changed"),
+            "setup order": (lambda clip, data: data["slots"].insert(1, data["slots"].pop()), "setup draw order changed"),
+        }
+        for name, (change, line) in cases.items():
+            with self.subTest(name):
+                # The mark covers the whole clip, so nothing else can catch the change.
+                self.assertIn(line, self.outside(change, frames=(0, 30)))
+        self.assertEqual(self.outside(lambda clip, data: None, frames=(0, 30)), [])
+
+    def test_a_mark_does_not_cover_mesh_weights(self):
+        def weights(clip, data):
+            vertices = data["skins"][0]["attachments"]["body"]["body"]["vertices"]
+            vertices[9], vertices[13] = 0.7, 0.3
+        self.assertEqual(self.outside(weights, frames=(0, 30), part="body"),
+                         ["skin default: size, position or vertices of body/body changed", "clip wave: tag changed at frames 16-29"])
+
+    def test_an_image_swapped_by_a_key(self):
+        def second(clip, data):
+            images = data["skins"][0]["attachments"]["tag"]
+            images["tag-lit"] = dict(images["tag"])
+
+        def swap(start, end):
+            return lambda clip, data: clip["slots"].update(tag={"attachment": [{"time": start, "name": "tag-lit"}, {"time": end, "name": "tag"}]})
+        self.assertEqual(self.outside(swap(0.6, 0.8), second), [])
+        self.assertEqual(self.outside(swap(0.2, 0.8), second), ["clip wave: tag changed at frames 6-14"])
+
+        def bring(start):
+            return lambda clip, data: (second(clip, data), swap(start, 0.8)(clip, data))
+        self.assertEqual(self.outside(bring(0.6)), [])
+        self.assertEqual(self.outside(bring(0.2)), ["clip wave: tag changed at frames 6-14"])
+
+    def test_a_new_image_in_a_skin_is_not_a_swap(self):
+        def skin(clip, data):
+            data["skins"].append({"name": "red", "attachments": {"glow": {"glow": {"width": 9, "height": 9}}}})
+
+        def hide(clip, data):
+            data["skins"][1]["attachments"]["tag"] = {"tag": dict(data["skins"][0]["attachments"]["tag"]["tag"], path="other")}
+        self.assertEqual(self.outside(hide, skin), ["skin red: image, color or mesh layout of tag/tag changed"])
+
+    def test_keys_the_sampler_does_not_read_on_a_marked_part(self):
+        def tint(clip, data):
+            clip["slots"]["tag"] = {"rgba2": [{"light": "ffffffff", "dark": "000000", "curve": "stepped"},
+                                              {"time": 0.6, "light": "ffffffff", "dark": "000000"}, {"time": 1, "light": "ffffffff", "dark": "000000"}]}
+            clip["attachments"]["default"]["tag"] = {"tag": {"sequence": [{"mode": "loop"}, {"time": 0.6, "mode": "hold"}]}}
+            data["animations"]["idle"] = {"slots": copy.deepcopy(clip["slots"])}
+
+        def dark(index, clip="wave"):
+            return lambda _, data: data["animations"][clip]["slots"]["tag"]["rgba2"][index].update(dark="ff0000")
+
+        def mode(index):
+            return lambda clip, data: clip["attachments"]["default"]["tag"]["tag"]["sequence"][index].update(mode="once")
+        self.assertEqual(self.outside(dark(1), tint), [])
+        self.assertEqual(self.outside(dark(0), tint), ["clip wave: tag rgba2 keys changed at frames 0-14"])
+        self.assertEqual(self.outside(dark(1, "idle"), tint), ["clip idle: tag rgba2 keys changed"])
+        self.assertEqual(self.outside(mode(1), tint), [])
+        self.assertEqual(self.outside(mode(0), tint), ["clip wave: tag/tag sequence keys changed at frames 0-14"])
+
 
 class CommandTests(unittest.TestCase):
     def setUp(self):
@@ -204,6 +285,14 @@ class CommandTests(unittest.TestCase):
         self.assertRegex(out, r"`swing`.*leave it alone")
         self.assertEqual(self.run_loop("compare", v2, v3, marks)[0], 0)
         self.assertEqual(self.run_loop("compare", v2, v1, marks)[0], 1)
+        for change in ({"blend": "additive"}, {"color": "ff0000ff"}):
+            data = json.loads(v3.read_text(encoding="utf-8"))
+            next(slot for slot in data["slots"] if slot["name"] == "tassel").update(change)
+            changed = self.home / "changed.json"
+            changed.write_text(json.dumps(data), encoding="utf-8")
+            code, out, _ = self.run_loop("compare", v2, changed, marks)
+            self.assertEqual(code, 1, change)
+            self.assertIn("OUTSIDE  tassel: ", out)
         code, _, err = self.run_loop("compare", v3, v2, marks)
         self.assertEqual(code, 2)
         self.assertIn("another version", err)

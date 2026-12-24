@@ -76,7 +76,7 @@ The largest part of the repository is a loop for making and revising Spine clips
 Ask an assistant to fix "the tassel is too stiff" and you often get back a clip where parts you had approved have moved too. This loop holds to three rules:
 
 - **A person decides the look.** The assistant never approves its own work. Handoff requires an approval file made for the exact version being delivered.
-- **Only marked areas change.** A mark is a frame range, a part and a note. `compare` checks every frame and reports anything else that moved.
+- **Only marked areas change.** A mark is a frame range, a part and a note. `compare` checks every frame and reports anything else that moved. A mark covers motion only: a different image, blend mode, size or mesh on the marked part is reported too.
 - **Checks run before anyone looks.** Mesh folds, loop seams, single-frame jumps and draw order are tested by number first.
 
 | Step | Who | Result |
@@ -91,7 +91,7 @@ Ask an assistant to fix "the tassel is too stiff" and you often get back a clip 
 
 ### Preview, mark and hand off
 
-These steps also need a Spine runtime (you download it; it has its own license), Chrome or Edge, and FFmpeg. [How to get them](lab/tools/spine-preview/README.md)
+These steps also need a Spine runtime (you download it; it has its own license), Chrome or Edge, and FFmpeg. The `npm` command comes with Node.js. [How to get them](lab/tools/spine-preview/README.md)
 
 ```sh
 npm install --prefix spine-runtime "@esotericsoftware/spine-webgl@~4.2.0"
@@ -110,7 +110,7 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 ## Current limits
 
 - It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check.
-- For a marked part, `compare` checks its motion outside the marked frames, but does not report a different image or blend mode.
+- `check` does not report a part that shows for exactly one frame, because a hit can flash on purpose. A part that drops out for one frame is reported only when it looks like an effect.
 - The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.
 - Nothing here drives Spine, Photoshop, After Effects or Unity. Someone still has to play the clip in the game.
 - The samples are small: a lantern with nine bones and a glow. There is no character sample yet, and clip preview has only been tried on Windows.

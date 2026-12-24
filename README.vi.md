@@ -70,7 +70,7 @@ Phần lớn nhất của repo là vòng làm và sửa clip Spine: máy soát l
 Nhờ trợ lý sửa "tua đèn cứng quá", bạn thường nhận lại một clip mà vài chỗ đã duyệt cũng đổi theo. Vòng này giữ ba điều:
 
 - **Người chốt hình.** Trợ lý không tự duyệt. Bước bàn giao đòi file duyệt đúng bản đang giao.
-- **Chỉ sửa chỗ được đánh dấu.** Mỗi dấu gồm khoảng frame, phần hình và ghi chú. Lệnh `compare` so từng frame và báo nếu phần khác bị đổi.
+- **Chỉ sửa chỗ được đánh dấu.** Mỗi dấu gồm khoảng frame, phần hình và ghi chú. Lệnh `compare` so từng frame và báo nếu phần khác bị đổi. Dấu chỉ cho phép đổi chuyển động: phần được đánh dấu mà đổi ảnh, blend mode, kích thước hoặc lưới thì cũng bị báo.
 - **Máy soát trước.** Lưới gấp, điểm lặp hở, frame nhảy và thứ tự vẽ được kiểm bằng số trước khi gửi người xem.
 
 | Bước | Ai làm | Kết quả |
@@ -83,14 +83,30 @@ Nhờ trợ lý sửa "tua đèn cứng quá", bạn thường nhận lại mộ
 | 6. `compare` | Máy | Xác nhận phần còn lại đứng yên |
 | 7. `handoff` | Người duyệt, máy gom file | Bản giao kèm SHA-256 và phần chưa kiểm |
 
-**[Chạy trọn vòng trên mẫu đèn lồng](examples/lantern/README.md)**, gồm video và trang đánh dấu. Hai bước đó cần thêm Spine Runtime (bạn tự tải, có giấy phép riêng), Chrome hoặc Edge, và FFmpeg.
+### Xem trước, đánh dấu và bàn giao
+
+Các bước này cần thêm Spine Runtime (bạn tự tải, có giấy phép riêng), Chrome hoặc Edge, và FFmpeg. Lệnh `npm` có sẵn khi cài Node.js. [Cách chuẩn bị](lab/tools/spine-preview/README.md)
+
+```sh
+npm install --prefix spine-runtime "@esotericsoftware/spine-webgl@~4.2.0"
+python scripts/t3lab.py run spine-preview/preview examples/lantern/lantern-v3.json --output review-v3 --runtime spine-runtime/node_modules/@esotericsoftware/spine-webgl/dist/iife/spine-webgl.js
+python scripts/t3lab.py run review-loop/loop page examples/lantern/lantern-v3.json --clip gust --loop --preview review-v3 --lang vi
+```
+
+Mở `review-v3/review.html`. Dừng ở một frame, kéo ô quanh một phần, viết ghi chú rồi tải danh sách sửa, hoặc bấm Duyệt để tải `lantern-v3-approval.json`. Chép file đó vào thư mục gốc repo, rồi chạy:
+
+```sh
+python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3.json --clip gust --loop --approval lantern-v3-approval.json --images examples/lantern/images --preview review-v3 --output handoff-v3
+```
+
+[Chạy trọn vòng trên mẫu đèn lồng](examples/lantern/README.md) giải thích từng bước.
 
 ![Trang đánh dấu trong trình duyệt, ô cam quanh tua đèn](docs/assets/review-page.png)
 
 ## Giới hạn hiện tại
 
 - Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm.
-- Với phần được đánh dấu, `compare` kiểm chuyển động ngoài khoảng frame đã đánh dấu, nhưng không báo khi phần đó đổi ảnh hoặc blend mode.
+- `check` không báo phần chỉ hiện đúng một frame, vì đòn đánh có thể cố ý chớp. Phần mất đi một frame chỉ bị báo khi nó giống một hiệu ứng.
 - Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.
 - Công cụ không điều khiển Spine, Photoshop, After Effects hay Unity. Clip trong game vẫn cần người mở kiểm.
 - Các mẫu còn nhỏ: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật, và xem trước clip mới chạy thử trên Windows.

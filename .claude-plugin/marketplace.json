@@ -57,7 +57,7 @@
       "name": "game-art-unity",
       "displayName": "Game Art Lab: Unity",
       "source": "./",
-      "description": "Unity animation, the Spine runtime, particles and shaders, mobile textures and asset organization.",
+      "description": "Guides for Unity animation, the Spine runtime, particles and shaders, mobile textures and asset organization. They do not run or control Unity.",
       "homepage": "https://github.com/tuantt-lab/t3-game-art-lab",
       "repository": "https://github.com/tuantt-lab/t3-game-art-lab",
       "license": "MIT",

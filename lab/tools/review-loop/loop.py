@@ -3,7 +3,7 @@
   loop.py check   FILE.json --clip CLIP [--loop]          numeric checks before a person looks
   loop.py page    FILE.json --clip CLIP --preview FOLDER  review page: step to a frame, mark it, or approve
   loop.py brief   FILE.json MARKS.json                    what to change, with the bones and keys behind it
-  loop.py compare BEFORE.json AFTER.json [MARKS.json]     prove that nothing outside the marks moved, or nothing at all
+  loop.py compare BEFORE.json AFTER.json [MARKS.json]     prove that only the marked motion changed, or nothing at all
   loop.py handoff FILE.json --clip CLIP --approval APPROVAL.json --images DIR --output NEW_FOLDER
 
 Everything here uses the Python standard library. `page` needs the folder that
@@ -12,6 +12,7 @@ spine-preview writes. Input files are only read.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
 import hashlib
 import json
 from pathlib import Path
@@ -178,6 +179,18 @@ def differs(a, b) -> bool:
     return checks.travel(a["points"], b["points"]) > MOVED or any(abs(x - y) > TINT for x, y in zip(a["color"], b["color"]))
 
 
+def skin_images(data):
+    """(skin, slot, image name, image) for every image in the file."""
+    for skin in data.get("skins") or []:
+        for slot, items in (skin.get("attachments") or {}).items():
+            for name, item in items.items():
+                yield skin["name"], slot, name, item
+
+
+def image_text(skin, slot, name) -> str:
+    return f"skin {skin}: image, color or mesh layout of {slot}/{name}"
+
+
 def unsampled(data) -> dict:
     """{(clip or None, text, part or None): value} for data that changes the picture but that the sampler does not evaluate."""
     out = {}
@@ -189,12 +202,11 @@ def unsampled(data) -> dict:
     kinds = {}
     for skin in data.get("skins") or []:
         out[None, f"skin {skin['name']}: list of bones and constraints", None] = {k: v for k, v in skin.items() if k != "attachments"}
-        for slot, items in (skin.get("attachments") or {}).items():
-            for name, item in items.items():
-                kinds[skin["name"], slot, name] = kind = item.get("type", "region")
-                look = {k: v for k, v in item.items() if kind not in ("region", "mesh") or k not in SAMPLED}
-                look["path"] = item.get("path", item.get("name", name))
-                out[None, f"skin {skin['name']}: image, color or mesh layout of {slot}/{name}", slot] = look
+    for skin, slot, name, item in skin_images(data):
+        kinds[skin, slot, name] = kind = item.get("type", "region")
+        look = {k: v for k, v in item.items() if kind not in ("region", "mesh") or k not in SAMPLED}
+        look["path"] = item.get("path", item.get("name", name))
+        out[None, image_text(skin, slot, name), slot] = look
     for clip, lines in (data.get("animations") or {}).items():
         for bone, channels in (lines.get("bones") or {}).items():
             out.update({(clip, f"bone {bone} {channel} keys", None): keys for channel, keys in channels.items() if channel not in pose.BONE})
@@ -203,9 +215,44 @@ def unsampled(data) -> dict:
         for skin, slots in (lines.get("attachments") or {}).items():
             for slot, items in slots.items():
                 for name, channels in items.items():
-                    out.update({(clip, f"{slot}/{name} {channel} keys", slot): keys for channel, keys in channels.items()
+                    owner = "" if skin == "default" else f"skin {skin}: "
+                    out.update({(clip, f"{owner}{slot}/{name} {channel} keys", slot): keys for channel, keys in channels.items()
                                 if channel != "deform" or kinds.get((skin, slot, name)) != "mesh"})
     return out
+
+
+def fixed(rig, parts) -> dict:
+    """{text: value} for what a marked part is made of. A mark allows other motion, not another rig or image."""
+    out, bones = {}, set()
+    for current in [rig] + [pose.Rig(rig.data, skin) for skin in rig.other_skins]:
+        bones.update(name for part in parts for name in current.drivers(part))
+    for name in sorted(bones):
+        bone = rig.bones[rig.bone_index[name]]
+        out[f"bone {name}: setup pose"] = [bone.get("parent")] + [float(bone.get(key, value)) for key, value in pose.SETUP.items()]
+    for part in sorted(parts):
+        slot = rig.slots[rig.slot_index[part]]
+        out[f"{part}: setup bone, image or color"] = slot["bone"], slot.get("attachment"), slot.get("color", "ffffffff").lower()
+    for skin, slot, name, item in skin_images(rig.data):
+        kind = item.get("type", "region")
+        if slot not in parts or kind not in ("region", "mesh"):
+            continue
+        if kind == "region":
+            shape = [float(item.get(key, 1 if key.startswith("scale") else 0))
+                     for key in ("x", "y", "rotation", "scaleX", "scaleY", "width", "height")]
+        else:
+            shape = [[(index if index is None else rig.bones[index]["name"], *rest) for index, *rest in vertex]
+                     for vertex in pose.influences(item)]
+        out[f"skin {skin}: size, position or vertices of {slot}/{name}"] = shape
+    return out
+
+
+def key_state(keys, time, held) -> tuple:
+    """The keys that decide a value at `time`: the last one, and the next one when the value moves towards it."""
+    index = bisect_right([float(key.get("time", 0)) for key in keys], time) - 1
+    if index < 0:
+        return None, None
+    last = held or index + 1 == len(keys) or keys[index].get("curve") == "stepped"
+    return keys[index], None if last else keys[index + 1]
 
 
 def moved_bones(old, new) -> bool:
@@ -280,10 +327,18 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
     for skin in sorted(set(before.other_skins) ^ set(after.other_skins)):
         outside.append(f"skin {skin} was added or removed")
     old, new = unsampled(before.data), unsampled(after.data)
+    # A mark may bring in a new image: the frames below show whether it stays inside the mark.
+    known = {(slot, name) for _, slot, name, _ in skin_images(before.data)}
+    brought = {image_text(skin, slot, name) for skin, slot, name, _ in skin_images(after.data) if slot in marked and (slot, name) not in known}
+    marked_keys = []
     for clip, text, part in sorted(old.keys() | new.keys(), key=str):
         key = clip, text, part
         both = clip is None or (clip in before.clips and clip in after.clips)
-        if both and part not in marked and old.get(key) != new.get(key):
+        if not both or old.get(key) == new.get(key):
+            continue
+        if clip is not None and clip == data["clip"] and part in marked:
+            marked_keys.append((text, part, old.get(key) or [], new.get(key) or []))
+        elif text not in brought:
             outside.append((f"clip {clip}: " if clip else "") + f"{text} changed")
     for key in UNSAMPLED:
         if before.data.get(key) != after.data.get(key):
@@ -294,6 +349,11 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
     for name in sorted(set(after.clips) - set(before.clips)):
         outside.append(f"clip {name} was added")
     names = [name for name in before.slot_index if name not in gone]
+    if marked:
+        old, new = fixed(before, marked - gone), fixed(after, marked - gone)
+        outside += [f"{text} changed" for text in old if text in new and old[text] != new[text]]
+        if names != [name for name in after.slot_index if name not in gone]:
+            outside.append("setup draw order changed")
     for clip, source in before.clips.items():
         if clip not in after.clips:
             outside.append(f"clip {clip} was removed")
@@ -315,6 +375,10 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
             for name in names:
                 if differs(a[name], b[name]):
                     (right if name in allowed else wrong).setdefault(name, set()).add(number)
+            for text, part, was, now in marked_keys if marks else ():
+                held = text.endswith(" sequence keys")
+                if key_state(was, time, held) != key_state(now, time, held):
+                    (right if part in allowed else wrong).setdefault(part if part in allowed else text, set()).add(number)
             order = [[n for n in sorted(names, key=lambda n: frame[n]["rank"]) if n not in allowed] for frame in (a, b)]
             if order[0] != order[1]:
                 wrong.setdefault("draw order", set()).add(number)

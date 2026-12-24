@@ -75,25 +75,12 @@ CHANGED  tassel: frames 35-95 (marked)
 compare: only the marked parts and frames changed
 ```
 
-Check a rig, and an effect sequence with three deliberate faults:
+There are samples for the other checks too: a clean rig, an effect sequence with three deliberate faults, and separated image parts with one spot to look at. The last two exit with code 1.
 
 ```sh
 python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
 python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --fps 24 --loop
-```
-
-```text
-9 bones, 5 slots, 1 skin(s), 1 mesh(es) with 45 vertices, 1 weighted (up to 2 bones per vertex)
-clip gust: 96 frames, 61 keys
-rig: 0 error(s), 0 warning(s)
-```
-
-```text
-15 frames, 96x96, 0.62s at 24 fps; the effect uses 80x67 (58% of the canvas)
-ERROR frame-missing   no file for frame 5
-WARN  canvas-edge     glow_0013.png, glow_0014.png: the effect touches the right edge and may be cut off
-WARN  light-jump      glow_0011.png: brightness is 823 for one frame, about 513 on both sides
-sequence: 1 error(s), 2 warning(s)
+python scripts/t3lab.py run png-check/cutout examples/lantern/images
 ```
 
 On macOS and Linux, use `python3` if `python` is not available.
@@ -164,18 +151,6 @@ The repository also has 16 short skills that the assistant loads when a task cal
 Other Python tools: [`rig-check`](lab/tools/rig-check/README.md) checks a Spine rig, [`png-check`](lab/tools/png-check/README.md) checks PNG sequences and separated parts, [`motion-study`](lab/tools/motion-study/README.md) summarizes the key rhythm of a clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) helps write Spine 4.2 keys as numbers, and [`refs`](lab/refs/README.md) verifies a reference library with SHA-256.
 
 Skills are in English for the assistant; the rest of the documentation is in Vietnamese.
-
-## Repository layout
-
-```text
-examples/   The lantern sample, a glow sequence and synthetic data to try
-lab/        Python tools: check clips, rigs and images, preview, mark, compare, read timelines
-t3/         Skills and reference guides (Markdown), Codex installer
-docs/       Installation, architecture, contributor guides
-scripts/    The t3lab CLI, link and hygiene checks, test runner
-setup.ps1   Windows installer
-setup.sh    macOS installer
-```
 
 ## Documentation
 

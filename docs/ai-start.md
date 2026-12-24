@@ -60,6 +60,7 @@ Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng 
 | Unity | Hướng dẫn thiết lập và kiểm, script chỉ đọc cho particle | Chạy game, đo hiệu năng thay người dùng |
 
 - Rig có IK hoặc constraint khác: `rig-check` vẫn soát đủ ảnh, xương, weight và key. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
+- Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`.
 - Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
 - Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.
 - Các mẫu chạy thử nhỏ và do repo tự tạo: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật.

@@ -18,7 +18,7 @@ The numbers are an example at 30 fps. Take yours from the action and from effect
 - Do two layers have the same shape, size and timing? Remove one.
 - Is something always bright? Additive layers add up: several half-bright layers become plain white and lose their color. Test on a light background, where additive light nearly disappears.
 - Does a layer cross from behind to in front? Write down the frame at which it crosses.
-- What remains at the end? The last frame has to be empty, or the same as the first frame of a loop.
+- What remains at the end? A one-shot effect ends empty. A loop in a Spine clip ends on the same pose it starts with. A looping PNG sequence ends one frame before that, because a repeated first frame shows as a small stop.
 
 ## From symptom to change
 

@@ -26,8 +26,8 @@ t3lab run review-loop/loop check FILE.json --clip CLIP --loop
 ```
 
 - `error` (mesh fold, weight sum, loop seam): fix it.
-- `warn` (effect over the body, pop, order flicker, loop speed): look at the frame. Fix it, or keep it and say why. A fast accent can be a correct `pop`.
-- `NOT CHECKED`: the file uses features the sampler does not evaluate. Tell the person.
+- `warn` (effect over the body, pop, flash, order flicker, loop speed): look at the frame. Fix it, or keep it and say why. A fast accent can be a correct `pop`.
+- `NOT CHECKED`: the file uses features the sampler does not evaluate, or has other skins. Run the check again with `--skin NAME` for each skin the clip uses, and tell the person what is left.
 
 Done when no error is left and every warning has a reason.
 

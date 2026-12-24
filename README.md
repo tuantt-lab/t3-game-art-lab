@@ -75,26 +75,7 @@ CHANGED  tassel: frames 35-95 (marked)
 compare: only the marked parts and frames changed
 ```
 
-Soát rig và soát một chuỗi frame hiệu ứng có ba lỗi cố ý:
-
-```sh
-python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
-python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --fps 24 --loop
-```
-
-```text
-9 bones, 5 slots, 1 skin(s), 1 mesh(es) with 45 vertices, 1 weighted (up to 2 bones per vertex)
-clip gust: 96 frames, 61 keys
-rig: 0 error(s), 0 warning(s)
-```
-
-```text
-15 frames, 96x96, 0.62s at 24 fps; the effect uses 80x67 (58% of the canvas)
-ERROR frame-missing   no file for frame 5
-WARN  canvas-edge     glow_0013.png, glow_0014.png: the effect touches the right edge and may be cut off
-WARN  light-jump      glow_0011.png: brightness is 823 for one frame, about 513 on both sides
-sequence: 1 error(s), 2 warning(s)
-```
+Rig, chuỗi frame hiệu ứng và mảnh ảnh đã tách cũng có mẫu để thử. [Lệnh và kết quả đúng của từng mẫu](docs/ai-start.md#tự-kiểm)
 
 Trên macOS và Linux, dùng `python3` nếu máy không có lệnh `python`.
 
@@ -150,18 +131,6 @@ Ngoài vòng soát, repo có 16 skill ngắn mà trợ lý tự nạp khi gặp 
 Công cụ Python đi kèm: [`rig-check`](lab/tools/rig-check/README.md) soát rig Spine, [`png-check`](lab/tools/png-check/README.md) soát chuỗi PNG và mảnh đã tách, [`motion-study`](lab/tools/motion-study/README.md) tóm tắt nhịp key của một clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) giúp soạn key Spine 4.2 bằng số, [`refs`](lab/refs/README.md) kiểm thư viện tham khảo bằng SHA-256.
 
 Skill viết bằng tiếng Anh cho trợ lý đọc, tài liệu viết bằng tiếng Việt.
-
-## Cấu trúc repo
-
-```text
-examples/   Mẫu đèn lồng, chuỗi frame quầng sáng và dữ liệu tổng hợp để chạy thử
-lab/        Công cụ Python: soát clip, rig và ảnh, xem trước, đánh dấu, so bản, đọc timeline
-t3/         Skill và tài liệu tham khảo (Markdown), bộ cài cho Codex
-docs/       Cài đặt, kiến trúc, hướng dẫn đóng góp
-scripts/    CLI t3lab, kiểm link và vệ sinh repo, chạy test
-setup.ps1   Bộ cài cho Windows
-setup.sh    Bộ cài cho macOS
-```
 
 ## Tài liệu
 

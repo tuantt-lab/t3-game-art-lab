@@ -42,7 +42,7 @@ For a PNG sequence:
 t3lab run png-check/sequence FOLDER --fps 24 --loop
 ```
 
-It finds missing frames, a different canvas size, no transparency, light or size that jumps for one frame, and an effect cut off by the canvas. For an effect in a Spine clip, `review-loop/loop check` reports `flash` and `order-effect-over-body`. Fix the errors, and look at each warning at its frame.
+It finds missing frames, a different canvas size, no transparency, light or size that jumps for one frame, and an effect cut off by the canvas. For an effect in a Spine clip, `review-loop/loop check` reports `flash` and `order-effect-over-body`. Fix the errors, and look at each warning at its frame. Neither tool reports a layer that appears from nothing for a single frame, because a hit may do that on purpose. Step through the frames for those.
 
 Then play it at real speed on the lightest and the darkest background of the game, and once with several copies at the same time. The tools do not judge whether the effect looks good, and they do not open After Effects or Unity files. Report what nobody has looked at yet.
 

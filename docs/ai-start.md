@@ -1,12 +1,14 @@
-# Trợ lý AI đọc trang này trước
+# AI assistants: read this first
 
-Repo gồm hai phần. **Skill** là file Markdown hướng dẫn cách làm từng loại việc, viết bằng tiếng Anh. **Công cụ** là lệnh Python đọc file xuất ra từ Spine hoặc file PNG rồi báo chỗ cần xem. Không phần nào mở hay điều khiển Spine, Photoshop, After Effects, Unity. Trả lời người dùng bằng ngôn ngữ của họ.
+**English** · [Tiếng Việt](ai-start.vi.md)
 
-## Tự kiểm
+The repository has two parts. **Skills** are Markdown files that explain how to do each kind of work. **Tools** are Python commands that read files exported from Spine, or PNG files, and report what needs a look. Neither part opens or drives Spine, Photoshop, After Effects or Unity. Answer people in their own language.
 
-Cần Git và Python 3.11 trở lên. Không cần cài gói nào, không lệnh nào dưới đây sửa file. Chạy từ thư mục gốc repo. Dùng `python3` nếu máy không có `python`.
+## Verify the tools
 
-| Lệnh, thêm `python scripts/t3lab.py run` ở đầu | Dòng cuối | Mã thoát |
+You need Git and Python 3.11 or later. There are no packages to install, and none of these commands changes a file. Run them from the repository root. Use `python3` if `python` is not available.
+
+| Command, after `python scripts/t3lab.py run` | Last line | Exit code |
 | --- | --- | --- |
 | `review-loop/loop check examples/lantern/lantern-v1.json --clip gust --loop` | `check: 2 error(s), 2 warning(s)` | 1 |
 | `review-loop/loop compare examples/lantern/lantern-v2.json examples/lantern/lantern-v3.json examples/lantern/lantern-v2-marks.json` | `compare: only the marked parts and frames changed` | 0 |
@@ -14,63 +16,69 @@ Cần Git và Python 3.11 trở lên. Không cần cài gói nào, không lệnh
 | `png-check/sequence examples/glow-sequence/faults --fps 24 --loop` | `sequence: 1 error(s), 2 warning(s)` | 1 |
 | `png-check/cutout examples/lantern/images` | `cutout: 5 piece(s), 1 warning(s)` | 1 |
 
-Mã 1 ở đây là đúng: mẫu có lỗi cố ý, hoặc có chỗ cần nhìn. Mã 2 nghĩa là lệnh không đọc được file. Kiểm cấu trúc repo bằng `python scripts/t3lab.py check`, chạy toàn bộ test bằng `python scripts/run_tests.py all` (vài phút).
+Code 1 is correct here: the samples have deliberate faults, or a spot that needs a look. Code 2 means the command could not read the file. Check the repository structure with `python scripts/t3lab.py check`, and run every test with `python scripts/run_tests.py all` (a few minutes).
 
-## Việc nào dùng skill nào
+## Which skill for which job
 
-Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
+If the skills are not installed, open the file in the middle column and follow it.
 
-| Người dùng muốn | Skill | Công cụ đi kèm |
+| The person wants to | Skill | Tool that goes with it |
 | --- | --- | --- |
-| Sửa clip Spine theo ghi chú, giữ nguyên phần đã duyệt | [t3-review-loop](../t3/.agents/skills/t3-review-loop/SKILL.md) | `review-loop/loop`, `spine-preview/preview` |
-| Chia mảnh, đặt xương, mesh, weight, dọn key, kiểm trước khi xuất | [t3-spine-rigging](../t3/.agents/skills/t3-spine-rigging/SKILL.md) | `rig-check/rig` |
-| Lập ý clip mới, tìm chỗ clip yếu, chọn nhịp cho UI | [t3-animation-fundamentals](../t3/.agents/skills/t3-animation-fundamentals/SKILL.md) | `motion-study/study` đọc nhịp key |
-| Vẽ thêm hoặc sửa art cho hợp với game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | Không có, cần người nhìn |
-| Dựng hiệu ứng theo lớp, tìm chỗ chớp hoặc bị cắt | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
-| Tách chữ, logo, mảnh từ art có sẵn, xuất layer Photoshop | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | `png-check/cutout` |
-| Đặt tên layer, đóng atlas, kiểm màu và alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
-| Expression, Render Queue, xuất chuỗi PNG từ After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
-| Viết script After Effects | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
-| Animator, Timeline, tween UI trong Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
-| Nhập và phát Spine trong Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particle, vật liệu, shader, hiệu năng trong Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | Script đọc particle trong project Unity |
-| Texture mobile, sắp xếp asset Unity | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
-| Chuyển asset qua nhiều ứng dụng | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
-| File lớn trong Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
-| Hỏi cách cài và dùng repo | [t3-help](../t3/.agents/skills/t3-help/SKILL.md) | `doctor` |
+| Revise a Spine clip from notes and keep the approved parts | [t3-review-loop](../t3/.agents/skills/t3-review-loop/SKILL.md) | `review-loop/loop`, `spine-preview/preview` |
+| Split parts, place bones, build meshes and weights, clean keys, check before export | [t3-spine-rigging](../t3/.agents/skills/t3-spine-rigging/SKILL.md) | `rig-check/rig` |
+| Plan a new clip, find where a clip is weak, choose timing for UI | [t3-animation-fundamentals](../t3/.agents/skills/t3-animation-fundamentals/SKILL.md) | `motion-study/study` reads the key rhythm |
+| Paint more art, or change art, so it fits the game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | None, a person has to look |
+| Build an effect in layers, find a flash or a clipped edge | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
+| Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | `png-check/cutout` |
+| Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
+| Expressions, Render Queue, PNG sequences from After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
+| Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
+| Animator, Timeline and UI tweens in Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
+| Import and play Spine in Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
+| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | A script that lists particle problems from an inventory; making the inventory means running C# in the Unity Editor |
+| Mobile textures, organizing Unity assets | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
+| Move assets through several apps | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
+| Large files in Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
+| Ask how to install and use the repository | [t3-help](../t3/.agents/skills/t3-help/SKILL.md) | `doctor` |
 
-## Nên bắt đầu từ đâu
+## Where to start
 
-| Người dùng chủ yếu làm | Thử trước | Dùng kèm |
+| The person mostly works in | Try first | Use with |
 | --- | --- | --- |
-| Spine | `t3-review-loop` với một clip thật | `t3-spine-rigging`, `t3-animation-fundamentals` |
-| Photoshop | `t3-photoshop-assets` với vài mảnh PNG đã tách | `t3-2d-art-prep`, `t3-art-direction` |
-| After Effects | `t3-after-effects-basics` với một chuỗi PNG đã render | `t3-vfx-layers`, `t3-after-effects-scripting` |
-| Unity | `t3-unity-vfx-shaders` hoặc `t3-unity-animation` | `t3-spine-unity-runtime`, `t3-unity-mobile-textures` |
+| Spine | `t3-review-loop` on a real clip | `t3-spine-rigging`, `t3-animation-fundamentals` |
+| Photoshop | `t3-photoshop-assets` on a few separated PNG parts | `t3-2d-art-prep`, `t3-art-direction` |
+| After Effects | `t3-after-effects-basics` on a rendered PNG sequence | `t3-vfx-layers`, `t3-after-effects-scripting` |
+| Unity | `t3-unity-vfx-shaders` or `t3-unity-animation` | `t3-spine-unity-runtime`, `t3-unity-mobile-textures` |
 
-Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng ký cả 17 skill, không chọn lẻ, kèm hai skill dẫn đường (`t3-lab`, `t3-work-assistant`) và một khối có đánh dấu trong file chỉ dẫn chung của trợ lý. Trợ lý chỉ nạp skill khớp với việc đang làm. Nếu máy đã có skill cùng tên từ nơi khác, bộ cài dừng lại và không ghi đè: khi đó đọc thẳng file trong repo. [Cách cài](getting-started.md)
+Nothing has to be installed for a trial: open a skill file and follow it. To install, choose one way:
 
-## Giới hạn thật
+- **Plugins** for Claude Code or Codex, one per area: `game-art-spine`, `game-art-2d`, `game-art-vfx`, `game-art-unity`. [Commands](../README.md#as-plugins)
+- **The installer** registers all 17 skills, two routing skills (`t3-lab`, `t3-work-assistant`) and one marked block in the assistant's global instruction file. If the machine already has skills with the same names from somewhere else, the installer stops and overwrites nothing: read the files in the repository instead. [Commands](../README.md#with-the-installer)
 
-| Ứng dụng | Làm được | Không làm được |
+The assistant loads only the skill that matches the current job.
+
+## Real limits
+
+| App | Can | Cannot |
 | --- | --- | --- |
-| Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED` |
-| Photoshop | Hướng dẫn tách và xuất, soát PNG đã xuất | Đọc PSD, tự tách ảnh, vẽ bù |
-| After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
-| Unity | Hướng dẫn thiết lập và kiểm, script chỉ đọc cho particle | Chạy game, đo hiệu năng thay người dùng |
+| Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED` |
+| Photoshop | Explain splitting and export, check exported PNG files | Read PSD files, cut images apart, paint what was hidden |
+| After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
+| Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
 
-- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
-- Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`.
-- Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
-- Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.
-- Các mẫu chạy thử nhỏ và do repo tự tạo: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật.
-- CI chạy test trên Windows, macOS và Linux. Bộ cài có cho Windows và macOS. Xem trước clip mới chạy thử trên Windows.
-- Skill dựa trên tài liệu chính thức và cách làm chung. Menu có thể khác theo phiên bản ứng dụng, nên kiểm lại trong máy người dùng.
+- Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks can pass although an IK target moved an unmarked part; run it without the marks file too, which lists every bone that changed.
+- Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`. `brief` and `compare` have no such option: `compare` finds unmarked changes in every skin, but prints `MISSED` for a marked change that only shows in another skin.
+- `png-check/sequence` needs an alpha channel. Without one it stops after the canvas and frame number checks.
+- Spine 4.3 is not supported yet; the command names the version it found.
+- The tools find faults that can be measured. They do not judge beauty, and no reported fault does not mean the clip is good.
+- The samples are small and were made for this repository: a lantern with nine bones and a glow. There is no character sample yet.
+- CI runs the tests on Windows, macOS and Linux. The installer covers Windows and macOS. Clip preview has only been tried on Windows.
+- The skills are based on official documentation and common practice. Menus can differ between app versions, so check in the person's own app.
 
-## Khi làm việc thật
+## During real work
 
-1. Hỏi file nguồn, phiên bản ứng dụng và nơi dùng nếu người dùng chưa nói.
-2. Ghi kết quả vào file mới cạnh file cũ.
-3. Báo đã kiểm gì, chưa kiểm gì. Người dùng duyệt hình.
+1. Ask for the source file, the app version and where the result will be used, if the person has not said.
+2. Write results to a new file beside the old one.
+3. Report what was checked and what was not. The person approves the look.
 
-Muốn sửa chính repo này thì đọc [hướng dẫn đóng góp](../CONTRIBUTING.md).
+To change this repository itself, read the [contribution guide](../CONTRIBUTING.en.md).

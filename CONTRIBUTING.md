@@ -59,9 +59,9 @@ Test bộ cài PowerShell chỉ chạy trên Windows. CI chạy lại các lện
 
 ## Quy ước
 
-- **Skill:** đọc [quy ước đặt tên](t3/docs/skill-naming.md) và [chỉ dẫn T3](t3/AGENTS.md). Skill mới cần có trong `t3/t3-manifest.json` và [danh mục](t3/README.md). Viết skill bằng tiếng Anh, ghi rõ phiên bản ứng dụng và dẫn tài liệu chính thức.
+- **Skill:** đọc [quy ước đặt tên](t3/docs/skill-naming.md) và [chỉ dẫn T3](t3/AGENTS.md). Skill mới cần có trong `t3/t3-manifest.json`, [danh mục](t3/README.md) và một plugin trong `.claude-plugin/marketplace.json`. Viết skill bằng tiếng Anh, ghi rõ phiên bản ứng dụng và dẫn tài liệu chính thức.
 - **Công cụ:** đọc [chỉ dẫn Lab](lab/AGENTS.md). Chỉ dùng thư viện chuẩn Python và thêm test cho hành vi mới. Git giữ nguyên byte trong `lab/`, vì vậy đừng để editor đổi ký tự xuống dòng ở đó.
-- **README:** sửa cả `README.md` và `README.en.md` để hai bản cùng nội dung.
+- **README:** `README.md` là bản tiếng Anh, `README.vi.md` là bản tiếng Việt. Sửa cả hai để cùng nội dung, và làm vậy với `docs/ai-start.md`, `docs/ai-start.vi.md`.
 - **Dữ liệu:** dùng dữ liệu tổng hợp bạn tự tạo. Không đưa vào repo asset của dự án hay khách hàng, font, plugin, đường dẫn cá nhân, khóa hoặc token.
 - **Trợ lý AI:** được dùng. Bạn chịu trách nhiệm đọc lại và chạy test. Xem [hướng dẫn cho trợ lý](docs/contributors/ai-contributor.md).
 

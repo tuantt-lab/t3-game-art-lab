@@ -59,9 +59,9 @@ The PowerShell installer tests run only on Windows. CI repeats these commands on
 
 ## Conventions
 
-- **Skills:** read the [naming rules](t3/docs/skill-naming.md) and the [T3 instructions](t3/AGENTS.md). A new skill must be listed in `t3/t3-manifest.json` and the [catalog](t3/README.md). Write skills in English, state application versions, and link official documentation.
+- **Skills:** read the [naming rules](t3/docs/skill-naming.md) and the [T3 instructions](t3/AGENTS.md). A new skill must be listed in `t3/t3-manifest.json`, the [catalog](t3/README.md) and one plugin in `.claude-plugin/marketplace.json`. Write skills in English, state application versions, and link official documentation.
 - **Tools:** read the [Lab instructions](lab/AGENTS.md). Use only the Python standard library and add tests for new behavior. Git keeps the exact bytes under `lab/`, so do not let your editor change line endings there.
-- **README:** update both `README.md` and `README.en.md` so they stay in step.
+- **README:** `README.md` is in English and `README.vi.md` in Vietnamese. Update both so they stay in step, and do the same for `docs/ai-start.md` and `docs/ai-start.vi.md`.
 - **Data:** use synthetic data you made yourself. Keep project or client assets, fonts, plugins, personal paths, keys and tokens out of the repository.
 - **AI assistants:** welcome. You are responsible for reading the result and running the tests. See the [assistant guide](docs/contributors/ai-contributor.md).
 

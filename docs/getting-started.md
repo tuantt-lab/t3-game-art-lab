@@ -2,6 +2,21 @@
 
 Cần Git, Python 3.11 trở lên và trợ lý được liệt kê cho hệ điều hành. CLI của Lab dùng thư viện chuẩn Python. Xem [danh mục skill](../t3/README.md) và [manifest Lab](../lab/config/lab-capabilities.json) để chọn lệnh.
 
+## Plugin cho Claude Code hoặc Codex
+
+Cách này không cần clone repo và chọn được từng mảng. Tên bốn plugin và lệnh cài có trong [README](../README.vi.md#cài-dạng-plugin).
+
+- Chọn plugin hoặc bộ cài, không dùng cả hai. Máy đã chạy bộ cài thì gỡ trước, nếu không cùng một skill sẽ hiện hai lần.
+- Plugin có 16 skill. Skill `t3-help`, hai skill dẫn đường và khối trong file chỉ dẫn chung chỉ có ở bộ cài.
+- Trong Claude Code, skill mang tên plugin ở trước, ví dụ `/game-art-spine:t3-review-loop`, và lệnh `t3lab` trong skill chạy được từ mọi thư mục.
+- Trong Codex, `t3lab.cmd` và `t3lab.sh` nằm ở thư mục gốc của plugin, trong `~/.codex/plugins/cache/`.
+
+| Việc | Claude Code | Codex |
+| --- | --- | --- |
+| Cập nhật | `claude plugin update game-art-spine@t3-game-art-lab` | `codex plugin marketplace upgrade t3-game-art-lab` |
+| Gỡ một mảng | `claude plugin uninstall game-art-spine@t3-game-art-lab` | `codex plugin remove game-art-spine@t3-game-art-lab` |
+| Gỡ hết | `claude plugin marketplace remove t3-game-art-lab` | Gỡ từng plugin rồi `codex plugin marketplace remove t3-game-art-lab` |
+
 ## Windows
 
 Dùng PowerShell 5.1 trở lên. Bộ cài đăng ký skill cho Codex và Claude Code.

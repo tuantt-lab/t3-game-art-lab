@@ -1,0 +1,14 @@
+# Game Art Lab
+
+> Agent Skills and Python checking tools for 2D game art with Claude Code or Codex: Spine rigs and animation, VFX, Photoshop, After Effects and Unity. The tools read exported Spine 4.2 JSON and PNG files. They do not drive these apps, generate art, or judge whether motion looks good.
+
+## Start here
+
+- [Start page for AI assistants](docs/ai-start.md): which skill fits which job, commands with expected output, and limits
+- [README](README.md): who it is for, a one-minute try, and how to install
+
+## Optional
+
+- [Tiếng Việt](README.vi.md): the README in Vietnamese
+- [Changelog](CHANGELOG.md): what changed, in Vietnamese
+- [Roadmap](ROADMAP.md): what is planned and what is not

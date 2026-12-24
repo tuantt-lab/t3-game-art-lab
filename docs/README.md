@@ -2,7 +2,7 @@
 
 ## Bắt đầu
 
-- [Trợ lý AI đọc trước](ai-start.md): việc nào dùng skill nào, lệnh tự kiểm, giới hạn
+- [Trợ lý AI đọc trước](ai-start.vi.md) ([English](ai-start.md)): việc nào dùng skill nào, lệnh tự kiểm, giới hạn
 - [Cài và cập nhật](getting-started.md)
 - [Câu hỏi thường gặp](getting-started.md#câu-hỏi-thường-gặp) và [xử lý lỗi cài đặt](getting-started.md#xử-lý-lỗi-cài-đặt)
 - [Vòng soát clip Spine trên mẫu đèn lồng](../examples/lantern/README.md)

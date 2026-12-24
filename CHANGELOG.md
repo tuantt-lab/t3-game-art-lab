@@ -4,10 +4,13 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 
 ## Chưa phát hành
 
+- Cài được dạng plugin trong Claude Code và Codex, chọn riêng từng mảng: Spine, art 2D, hiệu ứng, Unity. Bộ cài cũ vẫn dùng như trước.
+- README và trang cho trợ lý AI mặc định là tiếng Anh. Bản tiếng Việt ở [README.vi.md](README.vi.md) và [docs/ai-start.vi.md](docs/ai-start.vi.md). Thêm `llms.txt` trỏ tới trang cho trợ lý.
 - Thêm [trang cho trợ lý AI đọc trước](docs/ai-start.md): việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
 - Thêm ba skill: chia rig và dọn key Spine, làm art hợp với game, dựng hiệu ứng theo lớp. Mở rộng skill animation, Photoshop và vòng soát.
 - Thêm `rig-check` để soát rig Spine và `png-check` để soát chuỗi frame hiệu ứng, mảnh ảnh đã tách. Thêm mẫu quầng sáng để chạy thử.
 - `review-loop check` báo hiệu ứng chớp sáng trong một frame. `compare` chạy được khi không có file dấu.
+- `review-loop compare` báo khi phần đã đánh dấu bị đổi ảnh, blend mode, kích thước, lưới hoặc tư thế gốc. Dấu chỉ cho phép đổi chuyển động trong khung đã đánh dấu; đổi ảnh bằng key trong khung đó vẫn hợp lệ.
 - Trang đánh dấu vẫn tua frame bằng phím ← và → sau khi bấm một nút. Phím cách vẫn bấm nút đang chọn.
 - `review-loop check` liệt kê tên clip khi thiếu `--clip`.
 

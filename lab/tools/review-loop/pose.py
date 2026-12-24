@@ -131,6 +131,34 @@ def influences(attachment):
     return out
 
 
+def local(bone, clip, time) -> dict:
+    """Rotation, position, scale and shear of one bone against its parent, before any constraint."""
+    pose = {key: float(bone.get(key, default)) for key, default in SETUP.items()}
+    for channel, keys in ((clip.get("bones") or {}).get(bone["name"]) or {}).items():
+        values = track(keys, BONE[channel], time) if channel in BONE and keys else None
+        for target, value in zip(TARGET[channel], values) if values else ():
+            pose[target] = pose[target] * value if channel.startswith("scale") else pose[target] + value
+    return pose
+
+
+def deform(keys, time):
+    """Offset of the n-th vertex number at `time` as a function of n, or None before the first key."""
+    index = bisect_right([float(key.get("time", 0)) for key in keys or ()], time) - 1
+    if index < 0:
+        return None
+    mix, curve = 0.0, keys[index].get("curve")
+    if index + 1 < len(keys) and curve != "stepped":
+        t0, t1 = float(keys[index].get("time", 0)), float(keys[index + 1].get("time", 0))
+        mix = bezier(t0, 0.0, curve, t1, 1.0, time) if curve else (time - t0) / (t1 - t0)
+
+    def value(key, at):
+        offset = at - int(key.get("offset", 0))
+        values = key.get("vertices") or []
+        return values[offset] if 0 <= offset < len(values) else 0.0
+    now, after = keys[index], keys[min(index + 1, len(keys) - 1)]
+    return lambda at: value(now, at) * (1 - mix) + value(after, at) * mix
+
+
 class Rig:
     def __init__(self, data: dict, skin: str | None = None):
         self.data = data
@@ -205,17 +233,8 @@ class Rig:
     def world(self, clip, time):
         """[(a, b, c, d, x, y)] for every bone."""
         out = []
-        lines = clip.get("bones") or {}
         for bone in self.bones:
-            pose = {key: float(bone.get(key, default)) for key, default in SETUP.items()}
-            for channel, keys in (lines.get(bone["name"]) or {}).items():
-                if channel not in BONE or not keys:
-                    continue
-                values = track(keys, BONE[channel], time)
-                if values is None:
-                    continue
-                for target, value in zip(TARGET[channel], values):
-                    pose[target] = pose[target] * value if channel.startswith("scale") else pose[target] + value
+            pose = local(bone, clip, time)
             rx = math.radians(pose["rotation"] + pose["shearX"])
             ry = math.radians(pose["rotation"] + 90 + pose["shearY"])
             a, c = math.cos(rx) * pose["scaleX"], math.sin(rx) * pose["scaleX"]
@@ -238,22 +257,7 @@ class Rig:
     def _deform(self, clip, slot, name, time):
         skin = self.skin if (slot, name) in self.own else "default"
         keys = (((clip.get("attachments") or {}).get(skin) or {}).get(slot) or {}).get(name, {}).get("deform")
-        if not keys:
-            return None
-        index = bisect_right([float(key.get("time", 0)) for key in keys], time) - 1
-        if index < 0:
-            return None
-        mix, curve = 0.0, keys[index].get("curve")
-        if index + 1 < len(keys) and curve != "stepped":
-            t0, t1 = float(keys[index].get("time", 0)), float(keys[index + 1].get("time", 0))
-            mix = bezier(t0, 0.0, curve, t1, 1.0, time) if curve else (time - t0) / (t1 - t0)
-
-        def value(key, at):
-            offset = at - int(key.get("offset", 0))
-            values = key.get("vertices") or []
-            return values[offset] if 0 <= offset < len(values) else 0.0
-        now, after = keys[index], keys[min(index + 1, len(keys) - 1)]
-        return lambda at: value(now, at) * (1 - mix) + value(after, at) * mix
+        return deform(keys, time)
 
     def frame(self, clip_name, time):
         """{slot: {attachment, points, alpha, color, rank}} for visible geometry at `time`."""
@@ -291,13 +295,13 @@ class Rig:
                     for x, y in ((-w, -h), (-w, h), (w, h), (w, -h))]
         if kind != "mesh":
             return []
-        deform = self._deform(clip, slot, name, time)
+        offset = self._deform(clip, slot, name, time)
         points, cursor = [], 0
         for vertex in self.parsed[slot, name]:
             px = py = 0.0
             for index, x, y, weight in vertex:
-                if deform:
-                    x, y = x + deform(cursor), y + deform(cursor + 1)
+                if offset:
+                    x, y = x + offset(cursor), y + offset(cursor + 1)
                 cursor += 2
                 wx, wy = place(own if index is None else world[index], x, y)
                 px, py = px + wx * weight, py + wy * weight

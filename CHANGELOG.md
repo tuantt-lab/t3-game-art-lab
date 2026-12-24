@@ -11,6 +11,7 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 - Thêm `rig-check` để soát rig Spine và `png-check` để soát chuỗi frame hiệu ứng, mảnh ảnh đã tách. Thêm mẫu quầng sáng để chạy thử.
 - `review-loop check` báo hiệu ứng chớp sáng trong một frame. `compare` chạy được khi không có file dấu.
 - `review-loop compare` báo khi phần đã đánh dấu bị đổi ảnh, blend mode, kích thước, lưới hoặc tư thế gốc. Dấu chỉ cho phép đổi chuyển động trong khung đã đánh dấu; đổi ảnh bằng key trong khung đó vẫn hợp lệ.
+- `review-loop compare` có file dấu báo khi IK, transform, path hoặc physics constraint có thể kéo phần không được đánh dấu, kèm khung, constraint và nguyên nhân, rồi thoát 1. Trước đây lệnh vẫn đạt. Key thừa và lệch do làm tròn khi export không bị báo. Rig không có constraint cho kết quả như cũ.
 - Trang đánh dấu vẫn tua frame bằng phím ← và → sau khi bấm một nút. Phím cách vẫn bấm nút đang chọn.
 - `review-loop check` liệt kê tên clip khi thiếu `--clip`.
 

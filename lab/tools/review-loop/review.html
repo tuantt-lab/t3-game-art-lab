@@ -125,7 +125,10 @@ $("play").onclick = () => setPlaying(!playing);
 $("back").onclick = () => step(-1); $("next").onclick = () => step(1);
 $("seek").oninput = event => { if (playing) setPlaying(false); show(+event.target.value); };
 addEventListener("keydown", event => {
-  if (/TEXTAREA|INPUT|BUTTON/.test(event.target.tagName)) return;
+  const tag = event.target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  // Let Space activate the focused button without also toggling playback.
+  if (tag === "BUTTON" && event.key === " ") return;
   const act = { " ": () => setPlaying(!playing), ArrowLeft: () => step(-1), ArrowRight: () => step(1) }[event.key];
   if (act) { event.preventDefault(); act(); }
 });

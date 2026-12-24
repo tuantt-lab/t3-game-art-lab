@@ -21,11 +21,11 @@ rig: 0 error(s), 0 warning(s)
 | `image-unused` | warn | Ảnh trong thư mục mà rig không dùng |
 | `bone-idle` | warn | Xương không kéo ảnh, weight hay constraint nào. Giữ lại nếu code game cần |
 | `key-off-grid` | warn | Key nằm giữa hai frame. Đặt `--fps` đúng với timeline của artist |
-| `key-flat` | warn | Key ở giữa đoạn giữ nguyên giá trị, xóa đi hình không đổi |
+| `key-flat` | warn | Key của xương hoặc slot ở giữa đoạn giữ nguyên giá trị, xóa đi hình không đổi |
 
 Mesh được soát trong mọi skin. Mã thoát: 0 là sạch, 1 là có điểm cần xem, 2 là không đọc được hoặc file trỏ tới xương, slot không có.
 
-Lệnh không phát clip. Dùng [`review-loop/loop check`](../review-loop/README.md) để tìm lưới gấp, điểm lặp hở và frame nhảy. Sau khi dọn key, dùng `compare` không kèm file dấu để kiểm hình không đổi.
+Lệnh không phát clip. Dùng [`review-loop/loop check`](../review-loop/README.md) để tìm lưới gấp, điểm lặp hở và frame nhảy. Sau khi dọn key, dùng `compare` không kèm file dấu để kiểm hình không đổi. Clip phát ở track trên có thể cần cả key phẳng để đè track dưới: [xem trước khi xóa](../../../t3/.agents/skills/t3-spine-rigging/references/keys-and-cleanup.md).
 
 Lệnh không đọc `.spine`, `.skel` hay atlas. Thiếu `--images` thì lệnh in `NOT CHECKED: image files`.
 

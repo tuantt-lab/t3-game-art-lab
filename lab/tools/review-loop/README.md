@@ -4,7 +4,7 @@ Năm lệnh cho một clip Spine 4.2 dạng JSON. Chỉ dùng thư viện chuẩ
 
 | Lệnh | Việc | Mã thoát |
 | --- | --- | --- |
-| `check FILE.json --clip CLIP` | Soát lưới, thứ tự vẽ và chuyển động | 0: sạch, 1: có điểm cần xem |
+| `check FILE.json --clip CLIP` | Soát lưới, thứ tự vẽ và chuyển động | 0: không thấy lỗi trong phần đã kiểm, 1: có điểm cần xem |
 | `page FILE.json --clip CLIP --preview THƯ_MỤC` | Tạo `review.html` để người xem đánh dấu hoặc duyệt | 2: còn lỗi hoặc video của bản khác |
 | `brief FILE.json MARKS.json` | In phần cần sửa, kèm xương và key liên quan | |
 | `compare CŨ.json MỚI.json [MARKS.json]` | Kiểm chỉ chỗ được đánh dấu thay đổi. Bỏ file dấu để kiểm hình không đổi, ví dụ sau khi dọn key | 1: có thay đổi ngoài dấu, hoặc dấu chưa được sửa |
@@ -37,7 +37,7 @@ python scripts/t3lab.py run review-loop/loop check examples/lantern/lantern-v1.j
 - Bộ tính pose đọc rotate, translate, scale, shear, màu, attachment, deform và draw order. Với IK, transform, path, physics, linked mesh và các chế độ inherit ít dùng, lệnh in `NOT CHECKED` hoặc `NOT COMPARED`.
 - `check` soát một skin mỗi lần và in tên các skin còn lại. Chạy lại với `--skin TÊN`.
 - `flash` không báo hiệu ứng chỉ hiện đúng một frame từ trống, vì đòn đánh thường cố ý làm vậy.
-- `compare` lấy mẫu theo frame với sai số 0,05 đơn vị. Event, constraint, chuỗi ảnh và dữ liệu của mọi skin được so nguyên văn. Dòng `NOT PLAYED` nghĩa là phần đó giống nhau về dữ liệu nhưng lệnh không phát được để xem hình.
+- `compare` xem mọi frame và mọi key nằm giữa hai frame, sai số 0,05 đơn vị. Không có file dấu thì tính 30 fps. Event, constraint, chuỗi ảnh và dữ liệu của mọi skin được so nguyên văn. Dòng `NOT PLAYED` nghĩa là dữ liệu của phần đó giống nhau và xương đứng sau chuyển động như cũ, nhưng lệnh không phát được để xem hình. `NOT COMPARED` nghĩa là hai bản có khác, và chuyển động của phần đó chưa được so.
 - `handoff` kiểm file duyệt khớp SHA-256 của JSON. File duyệt không phải chữ ký: ai cũng có thể tạo nó, nên quy trình dựa vào việc người xem tự bấm Duyệt.
 
 Test đối chiếu kết quả với Spine Runtime chính thức khi có Node.js và biến `LAB_SPINE_RUNTIME`. Thiếu một trong hai thì test được bỏ qua.

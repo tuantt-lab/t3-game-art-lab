@@ -16,6 +16,7 @@ desktop.ini
 
 # Local review folders
 /review-*/
+/parts-review*.html
 /handoff-*/
 /lantern-*-approval.json
 /lantern-*-marks.json

@@ -26,7 +26,7 @@ python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --f
 | `empty-frame`, `empty-ends` | warn | Frame trống ở giữa, hoặc ở đầu và cuối |
 | `loop-seam`, `loop-double` | warn | Điểm lặp nhảy, hoặc frame cuối trùng frame đầu |
 
-Tên file cần số frame ở cuối, ví dụ `glow_0001.png` hoặc `glow (1).png`. Hiệu ứng hiện hoặc tắt nhanh trong khoảng bốn frame không bị báo, kể cả khi chỉ hiện một frame. Đòn đánh có thể cố ý chớp, nên `warn` chỉ là chỗ cần nhìn.
+Tên file cần số frame ở cuối, ví dụ `glow_0001.png` hoặc `glow (1).png`. `light-jump` và `size-jump` chỉ báo khi thay đổi từ 25% mức cao nhất trở lên và lớn hơn hẳn các frame quanh nó. Hiệu ứng hiện từ trống hoặc tắt về trống trong khoảng bốn frame không bị báo, kể cả khi chỉ hiện một frame. Đòn đánh có thể cố ý chớp, nên `warn` chỉ là chỗ cần nhìn.
 
 ## Mảnh đã tách
 

@@ -212,17 +212,46 @@ def moved_bones(old, new) -> bool:
     return any(abs(a - b) > 1e-3 for a, b in zip(old[:4], new[:4])) or any(abs(a - b) > MOVED for a, b in zip(old[4:], new[4:]))
 
 
+def key_times(node) -> set:
+    if isinstance(node, list):
+        return set().union(*(key_times(item) for item in node))
+    if not isinstance(node, dict):
+        return set()
+    return {node["time"]} if isinstance(node.get("time"), (int, float)) else set().union(*(key_times(item) for item in node.values()))
+
+
+def moments(before, after, clip, fps) -> list[tuple]:
+    """(frame number, seconds) for every frame, plus x.5 for keys of either file that sit between two frames."""
+    out = [(number, number / fps + 1e-4) for number in range(round(before.duration(clip) * fps) + 1)]
+    for time in sorted(key_times(before.clip(clip)) | key_times(after.clip(clip))):
+        # Exports round key times to four decimals.
+        if abs(time - round(time * fps) / fps) > 2e-4:
+            out.append((int(time * fps) + 0.5, time + 1e-4))
+    return out
+
+
+def allowed_at(marks, number) -> set:
+    return {part for mark in marks if mark["frames"][0] - 1 < number < mark["frames"][1] + 1 for part in mark["parts"]}
+
+
+def places(numbers) -> str:
+    whole = {n for n in numbers if n == int(n)}
+    if whole:
+        return "at " + ", ".join(frame_text(run) for run in checks.runs(whole))
+    return ", ".join(f"between frames {int(n)} and {int(n) + 1}" for n in sorted(numbers))
+
+
 def constraint_input(before, after, clip, fps) -> list[str]:
     """Bones that differ, seen or not: a constraint can pass their motion on to the picture."""
     if set(before.bone_index) != set(after.bone_index):
         return ["bones added or removed: " + ", ".join(sorted(set(before.bone_index) ^ set(after.bone_index)))]
     hits: dict[str, set] = {}
-    for number in range(round(before.duration(clip) * fps) + 1):
-        old, new = (rig.world(rig.clip(clip), number / fps + 1e-4) for rig in (before, after))
+    for number, time in moments(before, after, clip, fps):
+        old, new = (rig.world(rig.clip(clip), time) for rig in (before, after))
         for name, index in before.bone_index.items():
             if moved_bones(old[index], new[after.bone_index[name]]):
                 hits.setdefault(name, set()).add(number)
-    return [f"clip {clip}: bone {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers)) for name, numbers in hits.items()]
+    return [f"clip {clip}: bone {name} changed {places(numbers)}" for name, numbers in hits.items()]
 
 
 def other_skins(before, after, clip, fps, names, marks) -> list[str]:
@@ -234,13 +263,13 @@ def other_skins(before, after, clip, fps, names, marks) -> list[str]:
         pair = [pose.Rig(rig.data, skin) for rig in (before, after)]
         own = [name for name in names if any(slot == name for rig in pair for slot, _ in rig.own)]
         wrong: dict[str, set] = {}
-        for number, (a, b) in enumerate(zip(*(rig.frames(clip, fps) for rig in pair))):
-            allowed = {part for mark in marks if mark["frames"][0] <= number <= mark["frames"][1] for part in mark["parts"]}
+        for number, time in moments(before, after, clip, fps):
+            a, b = (rig.frame(clip, time) for rig in pair)
+            allowed = allowed_at(marks, number)
             for name in own:
                 if name not in allowed and differs(a[name], b[name]):
                     wrong.setdefault(name, set()).add(number)
-        out += [f"clip {clip}, skin {skin}: {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers))
-                for name, numbers in wrong.items()]
+        out += [f"clip {clip}, skin {skin}: {name} changed {places(numbers)}" for name, numbers in wrong.items()]
     return out
 
 
@@ -272,14 +301,17 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
         for key in UNSAMPLED:
             if source.get(key) != after.clips[clip].get(key):
                 outside.append(f"clip {clip}: {key} keys changed")
-        old, new = before.frames(clip, data["fps"]), after.frames(clip, data["fps"])
-        if len(old) != len(new):
-            outside.append(f"clip {clip}: length changed from {len(old) - 1} to {len(new) - 1} frames")
+        old, new = (round(rig.duration(clip) * data["fps"]) for rig in (before, after))
+        if old != new:
+            outside.append(f"clip {clip}: length changed from {old} to {new} frames")
         marks = data["marks"] if clip == data["clip"] else []
         wrong: dict[str, set] = {}
         right: dict[str, set] = {}
-        for number, (a, b) in enumerate(zip(old, new)):
-            allowed = {part for mark in marks if mark["frames"][0] <= number <= mark["frames"][1] for part in mark["parts"]}
+        for number, time in moments(before, after, clip, data["fps"]):
+            if number > min(old, new):
+                continue
+            a, b = before.frame(clip, time), after.frame(clip, time)
+            allowed = allowed_at(marks, number)
             for name in names:
                 if differs(a[name], b[name]):
                     (right if name in allowed else wrong).setdefault(name, set()).add(number)
@@ -290,14 +322,14 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
                 for name in allowed:
                     right.setdefault(name, set()).add(number)
         for name, numbers in wrong.items():
-            outside.append(f"clip {clip}: {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers)))
+            outside.append(f"clip {clip}: {name} changed {places(numbers)}")
         outside += other_skins(before, after, clip, data["fps"], names, marks)
         if before.limits and not data["marks"]:
             outside += constraint_input(before, after, clip, data["fps"])
         if marks:
-            inside = {name: checks.runs(numbers) for name, numbers in right.items()}
+            inside = {name: checks.runs({int(n) for n in numbers}) for name, numbers in right.items()}
             untouched = [i for i, mark in enumerate(marks, 1)
-                         if not any(mark["frames"][0] <= n <= mark["frames"][1] for part in mark["parts"] for n in right.get(part, ()))]
+                         if not any(mark["frames"][0] - 1 < n < mark["frames"][1] + 1 for part in mark["parts"] for n in right.get(part, ()))]
     if not outside:
         a, b = checks.setup_frame(before), checks.setup_frame(after)
         outside += [f"setup pose: {name} changed" for name in names if name not in marked and differs(a[name], b[name])]
@@ -317,7 +349,7 @@ def do_compare(args) -> int:
     limits = sorted(set(before.limits + after.limits))
     good = not result["outside"] and not result["untouched"]
     if limits and good and not args.marks:
-        print("NOT PLAYED: " + ", ".join(limits) + "; the settings, keys and bones behind them are the same")
+        print("NOT PLAYED: " + ", ".join(limits) + "; their data is the same and the bones behind them move the same")
     elif limits:
         print("NOT COMPARED: motion from " + ", ".join(limits))
     if args.marks:

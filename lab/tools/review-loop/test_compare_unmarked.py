@@ -37,6 +37,14 @@ class CompareWithoutMarksTests(unittest.TestCase):
         change(after)
         return loop.compare(pose.Rig(before), pose.Rig(after), {"clip": None, "fps": 30, "marks": []})["outside"]
 
+    def test_a_key_between_two_frames(self):
+        def jerk(data):
+            rotate = data["animations"]["wave"]["bones"].setdefault("tag", {})
+            rotate["rotate"] = [{}, {"time": 0.505}, {"time": 0.515, "value": 40}, {"time": 0.525}, {"time": 1}]
+        found = self.lines(jerk)
+        self.assertEqual(len(found), 1)
+        self.assertRegex(found[0], r"^clip wave: \w+ changed between frames 15 and 16$")
+
     def test_picture_data_the_sampler_does_not_read(self):
         def layout(data):
             return data["skins"][0]["attachments"]["body"]["body"]

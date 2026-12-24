@@ -2,7 +2,9 @@ import contextlib
 import copy
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,7 @@ import pose  # noqa: E402
 from sample_rig import skeleton  # noqa: E402
 
 LANTERN = HERE.parents[2] / "examples/lantern"
+CHROME = os.environ.get("LAB_REVIEW_CHROME")
 
 
 def kinds(data, **options):
@@ -175,6 +178,14 @@ class CommandTests(unittest.TestCase):
                                     "fps": 30, "decision": decision, "marks": list(marks)}), encoding="utf-8")
         return path
 
+    def test_check_without_clip_lists_the_clips(self):
+        source = self.home / "rig.json"
+        source.write_text(json.dumps(skeleton()), encoding="utf-8")
+        code, out, err = self.run_loop("check", source)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("available: wave", err)
+
     def test_lantern_versions(self):
         code, out, _ = self.run_loop("check", LANTERN / "lantern-v1.json", "--clip", "gust", "--loop")
         self.assertEqual(code, 1)
@@ -214,6 +225,37 @@ class CommandTests(unittest.TestCase):
         html = (folder / "review.html").read_text(encoding="utf-8")
         self.assertIn(loop.sha256(source), html)
         self.assertNotIn("/*DATA*/", html)
+
+    @unittest.skipUnless(CHROME, "set LAB_REVIEW_CHROME to a Chromium executable")
+    def test_page_keyboard_shortcuts_after_a_button_click(self):
+        source = LANTERN / "lantern-v2.json"
+        folder = self.preview(source)
+        code, _, err = self.run_loop("page", source, "--clip", "gust", "--loop", "--preview", folder, "--lang", "en")
+        self.assertEqual(code, 0, err)
+        path = folder / "review.html"
+        html = path.read_text(encoding="utf-8")
+        script = """<script>
+const key = (id, key) => document.getElementById(id).dispatchEvent(new KeyboardEvent("keydown", {
+  key, bubbles: true, cancelable: true,
+}));
+const next = document.getElementById("next");
+const frameNumber = () => document.getElementById("seek").value;
+next.click();
+next.focus();
+const right = key("next", "ArrowRight"), afterRight = frameNumber();
+const left = key("next", "ArrowLeft"), afterLeft = frameNumber();
+const space = key("next", " ");
+const note = key("note", "ArrowRight"), number = key("first", "ArrowLeft");
+document.body.dataset.keys = [right, afterRight, left, afterLeft, space, note, number, frameNumber()].join(",");
+</script>"""
+        path.write_text(html.replace("</html>", script + "</html>"), encoding="utf-8")
+        result = subprocess.run(
+            [CHROME, "--headless", "--no-first-run", "--disable-background-networking",
+             f"--user-data-dir={self.home / 'chrome'}", "--dump-dom", path.as_uri()],
+            capture_output=True, text=True, encoding="utf-8", timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('data-keys="false,2,false,1,true,true,true,1"', result.stdout)
 
     def test_page_refuses_errors_and_old_previews(self):
         broken = LANTERN / "lantern-v1.json"

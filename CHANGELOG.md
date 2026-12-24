@@ -2,6 +2,10 @@
 
 Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md).
 
+## Chưa phát hành
+
+- Review pages keep ← and → working after a button gets focus. Space still activates the focused button.
+
 ## 0.13.0 — 2026-12-24
 
 - Thêm vòng soát clip Spine: kiểm lưới, thứ tự vẽ và chuyển động, trang đánh dấu đúng khung, so bản sửa với phần được đánh dấu, gom file bàn giao.

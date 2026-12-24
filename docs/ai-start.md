@@ -61,12 +61,12 @@ The assistant loads only the skill that matches the current job.
 
 | App | Can | Cannot |
 | --- | --- | --- |
-| Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED` |
+| Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED`, and with marks lists the parts a changed constraint can move |
 | Photoshop | Explain splitting and export, check exported PNG files | Read PSD files, cut images apart, paint what was hidden |
 | After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
 | Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
 
-- Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks can pass although an IK target moved an unmarked part; run it without the marks file too, which lists every bone that changed.
+- Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks follows what each constraint reads. `OUTSIDE ... may have moved` means a changed input can reach an unmarked part: undo it, or have a person look at those frames. It is not proof that the part moved, and a very small input change is listed too. `MAYBE` is the same for a marked part.
 - Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`. `brief` and `compare` have no such option: `compare` finds unmarked changes in every skin, but prints `MISSED` for a marked change that only shows in another skin.
 - `png-check/sequence` needs an alpha channel. Without one it stops after the canvas and frame number checks.
 - Spine 4.3 is not supported yet; the command names the version it found.

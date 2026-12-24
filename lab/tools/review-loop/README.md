@@ -34,11 +34,17 @@ python scripts/t3lab.py run review-loop/loop check examples/lantern/lantern-v1.j
 
 ## Giới hạn
 
-- Bộ tính pose đọc rotate, translate, scale, shear, màu, attachment, deform và draw order. Với IK, transform, path, physics, linked mesh và các chế độ inherit ít dùng, lệnh in `NOT CHECKED` hoặc `NOT COMPARED`.
+- Bộ tính pose đọc rotate, translate, scale, shear, màu, attachment, deform và draw order. Với IK, transform, path, physics, linked mesh và các chế độ inherit ít dùng, lệnh in `NOT CHECKED`, `NOT PLAYED` hoặc `NOT COMPARED`.
 - `check` soát một skin mỗi lần và in tên các skin còn lại. Chạy lại với `--skin TÊN`. `brief` và `compare` không có tuỳ chọn này, nên `compare` in `MISSED` khi phần được đánh dấu chỉ đổi trong skin khác.
 - `flash` không báo hiệu ứng chỉ hiện đúng một frame từ trống, vì đòn đánh thường cố ý làm vậy. `flash` chỉ xét phần có tên hoặc blend mode giống hiệu ứng, nên phần thường hiện hoặc mất đúng một frame cũng không bị báo.
 - Dấu chỉ cho phép đổi chuyển động của phần đó trong khung đã đánh dấu, kể cả đổi ảnh bằng key và thêm ảnh mới cho key đó. Ảnh, màu gốc, blend mode, kích thước, lưới, weight, tư thế gốc của xương và thứ tự vẽ gốc mà đổi thì `compare` báo `OUTSIDE`. Key màu hai lớp và chuỗi ảnh của phần đó được so theo key, nên key không đổi hình vẫn có thể bị báo.
-- `compare` xem mọi frame và mọi key nằm giữa hai frame, sai số 0,05 đơn vị. Không có file dấu thì tính 30 fps. Event, constraint, chuỗi ảnh và dữ liệu của mọi skin được so nguyên văn. Dòng `NOT PLAYED` nghĩa là dữ liệu của phần đó giống nhau và xương đứng sau chuyển động như cũ, nhưng lệnh không phát được để xem hình. `NOT COMPARED` nghĩa là hai bản có khác, và chuyển động của phần đó chưa được so: đổi IK target có thể kéo phần không được đánh dấu mà lệnh vẫn trả 0. Chạy thêm lần nữa không có file dấu để xem mọi xương đã đổi.
+- `compare` xem mọi frame và mọi key nằm giữa hai frame, sai số 0,05 đơn vị. Không có file dấu thì tính 30 fps. Event, constraint, chuỗi ảnh và dữ liệu của mọi skin được so nguyên văn. Không có file dấu, dòng `NOT PLAYED` nghĩa là dữ liệu của phần đó giống nhau và xương đứng sau chuyển động như cũ, nhưng lệnh không phát được để xem hình. `NOT COMPARED` nghĩa là chuyển động của phần đó chưa được so.
+- Có file dấu thì `compare` không giải constraint mà lần theo thứ tự chạy: xương, path, key hay thông số nào đã đổi, constraint nào đọc nó, constraint đó kéo xương và phần nào, rồi tới constraint kế tiếp.
+  - `OUTSIDE ... may have moved at frames ..., pulled by ...` nêu phần không được đánh dấu có thể bị kéo, khung, constraint và nguyên nhân. Mã thoát là 1. `MAYBE` là phần đã đánh dấu, trong khung đã đánh dấu, nên không tính là lỗi.
+  - Hai dòng này nói phần đó có thể đã di chuyển, không nói lệch bao nhiêu. Đầu vào lệch rất nhỏ cũng bị báo, vì chân gần duỗi thẳng biến lệch nhỏ thành lệch thấy được. Cần chắc thì xem hai bản ở đúng khung đó.
+  - Physics nhớ các khung trước, nên thay đổi được báo tới hết clip hoặc tới key reset kế tiếp. Phần bị ảnh hưởng khi clip lặp lại hoặc nối sang clip khác không được xét.
+  - Key của constraint không kéo phần nào đang hiện vẫn bị báo theo dữ liệu. Constraint và xương chỉ bật theo skin được coi như luôn bật.
+  - Khi rig có constraint, xương, kích thước, vị trí gốc và weight của mọi phần đều phải giữ nguyên, kể cả phần không được đánh dấu.
 - `handoff` kiểm file duyệt khớp SHA-256 của JSON. File duyệt không phải chữ ký: ai cũng có thể tạo nó, nên quy trình dựa vào việc người xem tự bấm Duyệt.
 
 Test đối chiếu kết quả với Spine Runtime chính thức khi có Node.js và biến `LAB_SPINE_RUNTIME`. Thiếu một trong hai thì test được bỏ qua.

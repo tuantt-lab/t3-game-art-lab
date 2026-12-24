@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks  # noqa: E402
 import layers  # noqa: E402
 import pose  # noqa: E402
+import pulls  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MARKS = "t3.review-marks/1"
@@ -301,6 +302,56 @@ def constraint_input(before, after, clip, fps) -> list[str]:
     return [f"clip {clip}: bone {name} changed {places(numbers)}" for name, numbers in hits.items()]
 
 
+def constrained(before, after, clip, fps, names, marks, path_keys) -> tuple:
+    """(lines for unmarked parts, lines for marked parts, {marked part: frames}) for what a constraint can move.
+
+    `path_keys` is {text: path slot} for deform keys that differ. Keys that only act through a
+    constraint are judged by the parts they reach, or listed when they reach none.
+    """
+    chain = pulls.Pulls(before, after, clip)
+    loose, tied, touched = {}, {}, {}
+    silent = {f"{text} changed": ("deform", slot) for text, slot in path_keys.items()}
+    for kind in pulls.KINDS if marks else ():
+        old, new = (rig.clip(clip).get(kind) or {} for rig in (before, after))
+        silent.update({f"{kind} keys of {name or 'every constraint'} changed": (kind, name)
+                       for name in sorted(old.keys() | new.keys()) if old.get(name) != new.get(name)})
+    length = min(round(rig.duration(clip) * fps) for rig in (before, after))
+    known = key_times(before.clip(clip)) | key_times(after.clip(clip))
+    for number, time in sorted(moments(before, after, clip, fps), key=lambda moment: moment[1]):
+        if number > length:
+            continue
+        # `moments` steps just past each key. There is no tolerance here, so go back to the key itself.
+        moved = chain.at(max((key for key in known if abs(key - time + 1e-4) <= 2e-4), default=time - 1e-4))
+        if not moved:
+            continue
+        a, b = before.frame(clip, time), after.frame(clip, time)
+        allowed = allowed_at(marks, number)
+        reached = chain.parts(moved, a, b)
+        if reached:
+            felt = chain.felt | {(kind, "") for kind, _ in chain.felt}
+            silent = {text: key for text, key in silent.items() if key not in felt}
+        for name in names:
+            # What the sampler sees by itself is already listed as changed.
+            for key, reason in reached.get(name, {}).items() if not differs(a[name], b[name]) else ():
+                (tied if name in allowed else loose).setdefault(key, {}).setdefault(name, {})[number] = reason
+                if name in allowed:
+                    touched.setdefault(name, set()).add(number)
+    return pulled_lines(loose) + list(silent), pulled_lines(tied), touched
+
+
+def pulled_lines(hits) -> list[str]:
+    """One line per constraint and set of frames. `hits` is {(kind, name): {part: {frame: reason}}}."""
+    out = []
+    for (kind, name), parts in hits.items():
+        groups: dict[tuple, list] = {}
+        for part, numbers in parts.items():
+            groups.setdefault(tuple(sorted(numbers)), []).append(part)
+        for numbers, together in groups.items():
+            reasons = dict.fromkeys(reason for part in together for _, reason in sorted(parts[part].items()))
+            out.append(f"{', '.join(together)} may have moved {places(numbers)}, pulled by {kind} constraint {name}: {'; '.join(reasons)}")
+    return out
+
+
 def other_skins(before, after, clip, fps, names, marks) -> list[str]:
     """Parts that only another skin shows. `compare` itself looks at the default skin."""
     out = []
@@ -321,16 +372,19 @@ def other_skins(before, after, clip, fps, names, marks) -> list[str]:
 
 
 def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
-    """{'outside': [...], 'inside': {part: [ranges]}, 'untouched': [mark numbers]}"""
-    outside, inside, untouched = [], {}, []
+    """{'outside': [...], 'inside': {part: [ranges]}, 'pulled': [marked parts a constraint can move], 'untouched': [mark numbers]}"""
+    outside, inside, pulled, untouched = [], {}, [], []
     marked = {part for mark in data["marks"] for part in mark["parts"]}
+    follow = bool(marked) and any(rig.data.get(kind) for rig in (before, after) for kind in pulls.KINDS)
+    path_keys = {f"{'' if skin == 'default' else f'skin {skin}: '}{slot}/{name} deform keys"
+                 for skin, slot, name, item in skin_images(after.data) if follow and item.get("type") == "path"}
     for skin in sorted(set(before.other_skins) ^ set(after.other_skins)):
         outside.append(f"skin {skin} was added or removed")
     old, new = unsampled(before.data), unsampled(after.data)
     # A mark may bring in a new image: the frames below show whether it stays inside the mark.
     known = {(slot, name) for _, slot, name, _ in skin_images(before.data)}
     brought = {image_text(skin, slot, name) for skin, slot, name, _ in skin_images(after.data) if slot in marked and (slot, name) not in known}
-    marked_keys = []
+    marked_keys, path_changes = [], {}
     for clip, text, part in sorted(old.keys() | new.keys(), key=str):
         key = clip, text, part
         both = clip is None or (clip in before.clips and clip in after.clips)
@@ -338,6 +392,8 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
             continue
         if clip is not None and clip == data["clip"] and part in marked:
             marked_keys.append((text, part, old.get(key) or [], new.get(key) or []))
+        elif clip is not None and clip == data["clip"] and text in path_keys:
+            path_changes[text] = part
         elif text not in brought:
             outside.append((f"clip {clip}: " if clip else "") + f"{text} changed")
     for key in UNSAMPLED:
@@ -350,21 +406,22 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
         outside.append(f"clip {name} was added")
     names = [name for name in before.slot_index if name not in gone]
     if marked:
-        old, new = fixed(before, marked - gone), fixed(after, marked - gone)
+        # The sampler leaves constraints out, so with them it cannot see a part being hung on another bone.
+        old, new = (fixed(rig, set(names) if follow else marked - gone) for rig in (before, after))
         outside += [f"{text} changed" for text in old if text in new and old[text] != new[text]]
         if names != [name for name in after.slot_index if name not in gone]:
             outside.append("setup draw order changed")
     for clip, source in before.clips.items():
+        marks = data["marks"] if clip == data["clip"] else []
         if clip not in after.clips:
             outside.append(f"clip {clip} was removed")
             continue
         for key in UNSAMPLED:
-            if source.get(key) != after.clips[clip].get(key):
+            if source.get(key) != after.clips[clip].get(key) and not (marks and key in pulls.KINDS):
                 outside.append(f"clip {clip}: {key} keys changed")
         old, new = (round(rig.duration(clip) * data["fps"]) for rig in (before, after))
         if old != new:
             outside.append(f"clip {clip}: length changed from {old} to {new} frames")
-        marks = data["marks"] if clip == data["clip"] else []
         wrong: dict[str, set] = {}
         right: dict[str, set] = {}
         for number, time in moments(before, after, clip, data["fps"]):
@@ -387,17 +444,22 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
                     right.setdefault(name, set()).add(number)
         for name, numbers in wrong.items():
             outside.append(f"clip {clip}: {name} changed {places(numbers)}")
+        touched: dict[str, set] = {}
+        if follow:
+            lines, held, touched = constrained(before, after, clip, data["fps"], names, marks, path_changes if marks else {})
+            outside += [f"clip {clip}: {line}" for line in lines]
+            pulled += held
         outside += other_skins(before, after, clip, data["fps"], names, marks)
         if before.limits and not data["marks"]:
             outside += constraint_input(before, after, clip, data["fps"])
         if marks:
             inside = {name: checks.runs({int(n) for n in numbers}) for name, numbers in right.items()}
             untouched = [i for i, mark in enumerate(marks, 1)
-                         if not any(mark["frames"][0] - 1 < n < mark["frames"][1] + 1 for part in mark["parts"] for n in right.get(part, ()))]
+                         if not any(mark["frames"][0] - 1 < n < mark["frames"][1] + 1 for part in mark["parts"] for n in right.get(part, set()) | touched.get(part, set()))]
     if not outside:
         a, b = checks.setup_frame(before), checks.setup_frame(after)
         outside += [f"setup pose: {name} changed" for name in names if name not in marked and differs(a[name], b[name])]
-    return {"outside": outside, "inside": inside, "untouched": untouched}
+    return {"outside": outside, "inside": inside, "pulled": pulled, "untouched": untouched}
 
 
 def do_compare(args) -> int:
@@ -406,6 +468,8 @@ def do_compare(args) -> int:
     result = compare(before, after, data)
     for name, ranges in result["inside"].items():
         print(f"CHANGED  {name}: " + ", ".join(frame_text(run) for run in ranges) + " (marked)")
+    for line in result["pulled"]:
+        print(f"MAYBE    {line} (marked)")
     for line in result["outside"]:
         print("OUTSIDE  " + line)
     for number in result["untouched"]:
@@ -415,7 +479,12 @@ def do_compare(args) -> int:
     if limits and good and not args.marks:
         print("NOT PLAYED: " + ", ".join(limits) + "; their data is the same and the bones behind them move the same")
     elif limits:
-        print("NOT COMPARED: motion from " + ", ".join(limits))
+        followed = [limit for limit in limits if args.marks and limit.endswith(" constraint")]
+        if followed:
+            print("NOT PLAYED: " + ", ".join(followed) + "; compare lists what they can move, not where it ends up")
+        rest = [limit for limit in limits if limit not in followed and not (args.marks and limit == "path attachment")]
+        if rest:
+            print("NOT COMPARED: motion from " + ", ".join(rest))
     if args.marks:
         print("compare: only the marked parts and frames changed" if good else "compare: does not match the marks")
     else:

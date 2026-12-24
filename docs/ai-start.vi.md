@@ -61,12 +61,12 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 
 | Ứng dụng | Làm được | Không làm được |
 | --- | --- | --- |
-| Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED` |
+| Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED`, có file dấu thì liệt kê phần mà constraint đã đổi có thể kéo |
 | Photoshop | Hướng dẫn tách và xuất, soát PNG đã xuất | Đọc PSD, tự tách ảnh, vẽ bù |
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
 | Unity | Hướng dẫn thiết lập và kiểm, soát bản kiểm kê particle bằng script | Chạy game, đo hiệu năng thay người dùng |
 
-- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem. `compare` có file dấu vẫn có thể đạt dù IK target đã kéo phần không được đánh dấu; chạy thêm lần nữa không có file dấu, lệnh liệt kê mọi xương đã đổi.
+- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem. `compare` có file dấu lần theo những gì từng constraint đọc. `OUTSIDE ... may have moved` nghĩa là một đầu vào đã đổi có thể kéo phần không được đánh dấu: bỏ thay đổi đó, hoặc nhờ người xem đúng các khung ấy. Dòng này chưa chứng minh phần đó đã di chuyển, và đầu vào lệch rất nhỏ cũng bị báo. `MAYBE` có cùng nghĩa, cho phần đã đánh dấu.
 - Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`. `brief` và `compare` không có tuỳ chọn này: `compare` tìm thay đổi ngoài dấu ở mọi skin, nhưng in `MISSED` khi phần được đánh dấu chỉ đổi trong skin khác.
 - `png-check/sequence` cần kênh alpha. Thiếu alpha thì lệnh dừng sau phần kiểm khung ảnh và số frame.
 - Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.

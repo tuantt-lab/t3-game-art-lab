@@ -109,7 +109,7 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 
 ## Current limits
 
-- It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check. In that case `compare` with marks can pass although a constraint moved an unmarked part, for example after an IK target changed. Run it without the marks file as well: it lists every bone that changed.
+- It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check. `compare` with marks does not solve constraints either. It follows what each one reads, and fails when a change such as a moved IK target can reach an unmarked part, naming the part, the frames and the constraint. It cannot say how far that part moved, or whether you would see it.
 - The PNG sequence check needs an alpha channel. For an effect rendered on black it reports the missing alpha, then skips brightness, edges and the loop.
 - `check` does not report a part that shows for exactly one frame, because a hit can flash on purpose. A part that drops out for one frame is reported only when it looks like an effect.
 - The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.

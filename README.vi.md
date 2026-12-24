@@ -105,7 +105,7 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 
 ## Giới hạn hiện tại
 
-- Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm. Khi đó `compare` có file dấu vẫn có thể đạt dù constraint đã kéo phần không được đánh dấu, ví dụ sau khi đổi IK target. Chạy thêm lần nữa không có file dấu: lệnh liệt kê mọi xương đã đổi.
+- Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm. `compare` có file dấu cũng không giải constraint. Lệnh lần theo những gì constraint đọc, và báo không đạt khi một thay đổi, ví dụ dời IK target, có thể kéo phần không được đánh dấu, kèm tên phần, khung và constraint. Lệnh không biết phần đó lệch bao xa hay mắt có thấy không.
 - Lệnh soát chuỗi PNG cần kênh alpha. Với hiệu ứng render trên nền đen, lệnh báo thiếu alpha rồi bỏ qua phần soát độ sáng, mép và điểm lặp.
 - `check` không báo phần chỉ hiện đúng một frame, vì đòn đánh có thể cố ý chớp. Phần mất đi một frame chỉ bị báo khi nó giống một hiệu ứng.
 - Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.

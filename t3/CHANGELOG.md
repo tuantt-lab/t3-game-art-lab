@@ -4,7 +4,7 @@
 
 - Thêm `t3-spine-rigging`, `t3-art-direction` và `t3-vfx-layers`.
 - Mở rộng `t3-animation-fundamentals` với bản lập ý chuyển động và bảng tìm chỗ yếu, `t3-photoshop-assets` với cách tách art có sẵn.
-- `t3-review-loop` gắn ghi chú với đúng bản, clip và frame trước khi sửa. Sửa hai lần chưa trúng thì dừng và đề xuất dựng lại phần đó. Bước so bản sửa nêu rõ dấu không cho phép đổi ảnh, blend mode, lưới hay tư thế gốc.
+- `t3-review-loop` gắn ghi chú với đúng bản, clip và frame trước khi sửa. Sửa hai lần chưa trúng thì dừng và đề xuất dựng lại phần đó. Bước so bản sửa nêu rõ dấu không cho phép đổi ảnh, blend mode, lưới hay tư thế gốc. Dòng `may have moved` chỉ phần không được đánh dấu mà constraint có thể kéo.
 
 ## 0.13.0 — 2026-12-24
 

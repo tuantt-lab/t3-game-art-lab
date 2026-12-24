@@ -175,6 +175,14 @@ class CommandTests(unittest.TestCase):
                                     "fps": 30, "decision": decision, "marks": list(marks)}), encoding="utf-8")
         return path
 
+    def test_check_without_clip_lists_the_clips(self):
+        source = self.home / "rig.json"
+        source.write_text(json.dumps(skeleton()), encoding="utf-8")
+        code, out, err = self.run_loop("check", source)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("available: wave", err)
+
     def test_lantern_versions(self):
         code, out, _ = self.run_loop("check", LANTERN / "lantern-v1.json", "--clip", "gust", "--loop")
         self.assertEqual(code, 1)

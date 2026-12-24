@@ -85,6 +85,9 @@ class ReaderTests(Folder):
             pngs.read(self.home / "b.png")
         with self.assertRaisesRegex(pngs.PngError, "interlaced"):
             pngs.read(write(self.home / "c.png", 1, 1, bytes(4), interlace=1))
+        for name, options in (("empty.png", {"width": 0, "height": 0}), ("colors.png", {"width": 1, "height": 1, "color": 3})):
+            with self.assertRaisesRegex(pngs.PngError, f"{name}: damaged header"):
+                pngs.read(write(self.home / name, pixels=bytes(1), **options))
 
 
 class SequenceTests(Folder):
@@ -114,6 +117,10 @@ class SequenceTests(Folder):
         found = self.kinds([square(40, 10, 12, level) for level in [90, 92, 94, 96, 220, 222, 224, 226]])
         self.assertEqual(found["light-jump"]["files"], ["fx_005.png"])
         self.assertIn("goes up", found["light-jump"]["message"])
+
+    def test_one_nearly_empty_frame(self):
+        found = self.kinds([square(40, 10, 12, level) for level in [250] * 5 + [10] + [250] * 5])
+        self.assertEqual(found["light-jump"]["files"], ["fx_006.png"])
 
     def test_size_jump(self):
         found = self.kinds([square(40, 5, side) for side in [10, 10, 11, 11, 25, 25, 26, 26]])
@@ -148,6 +155,15 @@ class SequenceTests(Folder):
         code, _, err = self.command(sequence, self.home)
         self.assertEqual(code, 2)
         self.assertIn("more than one sequence", err)
+        write(self.home / "note.png", 1, 1, bytes(4))
+        self.assertIn("unlike note.png", self.command(sequence, self.home)[2])
+
+    def test_names_from_a_windows_rename(self):
+        for number in (1, 2, 4):
+            write(self.home / f"nổ lửa ({number}).png", 40, 40, square(40, 10, 12))
+        code, out, _ = self.command(sequence, self.home)
+        self.assertEqual(code, 1)
+        self.assertIn("no file for frame 3", out)
 
 
 class CutoutTests(Folder):

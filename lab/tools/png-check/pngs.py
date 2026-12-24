@@ -83,7 +83,7 @@ def read(path) -> Image:
         raise PngError(f"{path.name}: not a PNG file")
     header, palette, clear, packed = None, b"", None, []
     for kind, body in chunks(data, path.name):
-        if kind == b"IHDR":
+        if kind == b"IHDR" and len(body) == 13:
             header = struct.unpack(">IIBBBBB", body)
         elif kind == b"PLTE":
             palette = body
@@ -94,6 +94,8 @@ def read(path) -> Image:
     if header is None:
         raise PngError(f"{path.name}: no header")
     width, height, depth, color, _, _, interlaced = header
+    if not width or not height or (color == 3 and not palette):
+        raise PngError(f"{path.name}: damaged header")
     if color not in CHANNELS or interlaced or depth not in (8, 16) or (color == 3 and depth != 8):
         raise PngError(f"{path.name}: {depth}-bit color type {color}{', interlaced' if interlaced else ''} is not supported; "
                        "export 8-bit RGBA without interlacing")

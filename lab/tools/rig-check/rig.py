@@ -100,7 +100,7 @@ def idle_bones(data) -> list[str]:
     for _, slot, _, item in attachments(data):
         if slot in slots:
             busy.add(index[slots[slot]])
-        if item.get("type") == "mesh":
+        if item.get("type") in ("mesh", "path", "clipping", "boundingbox"):
             busy.update(bone for vertex in pose.influences(item) for bone, _, _, weight in vertex if bone is not None and weight > 0)
     for kind in CONSTRAINTS:
         for item in data.get(kind) or []:
@@ -109,6 +109,17 @@ def idle_bones(data) -> list[str]:
         if i in busy and "parent" in bones[i]:
             busy.add(index[bones[i]["parent"]])
     return [bone["name"] for i, bone in enumerate(bones) if i not in busy and "parent" in bone]
+
+
+def check_meshes(data) -> list[dict]:
+    """The mesh checks of review-loop, for every skin."""
+    skins = [skin["name"] for skin in data.get("skins") or [] if skin["name"] != "default"]
+    out = {}
+    for skin in [None, *skins]:
+        for item in checks.mesh_structure(pose.Rig(data, skin)):
+            text = f"{item['parts'][0]}/{item['message']}"
+            out.setdefault(text, finding(item["level"], item["kind"], f"skin {skin}, {text}" if skin else text))
+    return list(out.values())
 
 
 def timelines(lines):
@@ -173,8 +184,7 @@ def inspect(data, images: Path | None, fps: float) -> list[dict]:
     out = check_names(data)
     if images:
         out += check_images(data, images)
-    for item in checks.mesh_structure(pose.Rig(data)):
-        out.append(finding(item["level"], item["kind"], f"{item['parts'][0]}/{item['message']}"))
+    out += check_meshes(data)
     idle = idle_bones(data)
     if idle:
         out.append(finding("warn", "bone-idle", f"{some(idle)}: no image, weight or constraint; keep only if code uses it"))
@@ -211,8 +221,11 @@ def main(argv=None) -> int:
         findings, lines = inspect(data, args.images, args.fps), summary(data, args.fps)
         if args.json:
             args.json.write_text(json.dumps({"summary": lines, "findings": findings}, indent=1) + "\n", encoding="utf-8")
-    except (pose.RigError, OSError, KeyError, TypeError, IndexError) as error:
+    except (pose.RigError, OSError) as error:
         print(f"rig: {error}", file=sys.stderr)
+        return 2
+    except (KeyError, TypeError, IndexError, AttributeError, ValueError) as error:
+        print(f"rig: {args.source} is damaged or was edited by hand: {type(error).__name__} {error}", file=sys.stderr)
         return 2
     print("\n".join(lines))
     for item in findings:

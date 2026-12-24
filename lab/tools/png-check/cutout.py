@@ -145,7 +145,8 @@ def main(argv=None) -> int:
     try:
         if args.page and args.page.exists():
             raise pngs.PngError(f"{args.page} already exists; choose a new file")
-        files = [file for path in args.paths for file in (sorted(path.glob("*.png")) if path.is_dir() else [path])]
+        files = [file for path in args.paths for file in (
+            sorted(item for item in path.iterdir() if item.suffix.lower() == ".png") if path.is_dir() else [path])]
         if not files:
             raise pngs.PngError("no PNG files there")
         rows = []

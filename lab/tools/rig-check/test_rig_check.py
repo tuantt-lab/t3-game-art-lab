@@ -65,6 +65,25 @@ class RigCheckTests(unittest.TestCase):
         data["skins"][0]["attachments"]["body"]["body"]["vertices"][4] = 0.7
         self.assertIn("vertices [0]", kinds(data)["mesh-weight-sum"])
 
+    def test_weights_of_every_skin(self):
+        data = skeleton()
+        items = data["skins"][0]["attachments"]["body"]
+        items["body"]["vertices"][4] = 0.7
+        data["skins"].append({"name": "red", "attachments": {"body": {"body": items.pop("body")}}})
+        self.assertTrue(kinds(data)["mesh-weight-sum"].startswith("skin red, body/body: "))
+
+    def test_names_that_point_nowhere(self):
+        def broken(change):
+            data = skeleton()
+            change(data)
+            with self.assertRaises(rig.pose.RigError) as caught:
+                rig.inspect(data, None, 30)
+            return str(caught.exception)
+        self.assertIn("slot tag: no bone 'lost'", broken(lambda data: data["slots"][2].update(bone="lost")))
+        self.assertIn("bone hand: its parent 'lost'", broken(lambda data: data["bones"][2].update(parent="lost")))
+        self.assertIn("a weight names a bone", broken(lambda data: data["skins"][0]["attachments"]["body"]["body"]["vertices"].__setitem__(1, 99)))
+        self.assertIn("ik constraint reach: lost", broken(lambda data: data.update(ik=[{"name": "reach", "bones": ["arm"], "target": "lost"}])))
+
     def test_keys_off_the_frame_grid(self):
         data = skeleton()
         self.assertNotIn("key-off-grid", kinds(data))
@@ -84,8 +103,14 @@ class RigCheckTests(unittest.TestCase):
             path = Path(folder) / "a.json"
             path.write_text(json.dumps({"skeleton": {"spine": "3.8.99"}, "bones": []}), encoding="utf-8")
             code, _, err = self.command(path)
+            self.assertEqual(code, 2)
+            self.assertIn("3.8.99", err)
+            data = skeleton()
+            data["animations"]["wave"]["bones"]["arm"]["rotate"][1]["time"] = "half"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            code, _, err = self.command(path)
         self.assertEqual(code, 2)
-        self.assertIn("3.8.99", err)
+        self.assertIn("damaged", err)
 
 
 if __name__ == "__main__":

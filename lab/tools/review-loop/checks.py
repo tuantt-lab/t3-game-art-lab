@@ -166,6 +166,12 @@ def ramp(values, step, floor):
     return values[at] < floor
 
 
+def dropout(values, step, floor, share):
+    """True when step `step` leads into or out of a single dark frame between two bright ones."""
+    at = step + 1 if values[step + 1] < values[step] else step
+    return 0 < at < len(values) - 1 and values[at] < floor and min(values[at - 1], values[at + 1]) >= share
+
+
 def flashes(rig, frames, body, overrides):
     """Effects that brighten or dim in one frame while they are already on screen."""
     roles = layers.classify(rig, body, overrides)
@@ -178,7 +184,7 @@ def flashes(rig, frames, body, overrides):
         steps = [abs(b - a) for a, b in zip(light, light[1:])]
         found = set()
         for i, step in enumerate(steps):
-            if step < FLASH_SHARE or ramp(light, i, VISIBLE):
+            if step < FLASH_SHARE or (ramp(light, i, VISIBLE) and not dropout(light, i, VISIBLE, FLASH_SHARE)):
                 continue
             near = [steps[j] for j in range(max(0, i - 4), min(len(steps), i + 5)) if abs(j - i) > 1]
             if near and step > POP_RATIO * median(near):

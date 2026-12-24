@@ -27,6 +27,7 @@ SIZE_STEP = 0.25   # share of the largest frame
 RATIO = 3.0        # against the steps around it
 SEAM_RATIO = 2.0
 QUICK = 4          # frames in which an effect may appear from nothing or vanish
+NUMBER = re.compile(r"(\d+)\)?$")  # fx_012, or fx (12) from Windows
 GRID = 24          # the picture is averaged on a grid this wide to compare the loop seam
 
 
@@ -62,19 +63,20 @@ def grid(image: pngs.Image) -> list[float]:
 
 
 def number(name: str):
-    found = re.findall(r"\d+", Path(name).stem)
-    return int(found[-1]) if found else None
+    found = NUMBER.search(Path(name).stem)
+    return int(found[1]) if found else None
 
 
 def frames_in(folder: Path) -> list[Path]:
     paths = [path for path in folder.iterdir() if path.suffix.lower() == ".png"]
     if not paths:
         raise pngs.PngError(f"{folder}: no PNG files")
-    stems = {re.sub(r"\d+$", "", path.stem) for path in paths}
+    plain = sorted(path.name for path in paths if number(path.name) is None)
+    if len(paths) > 1 and plain:
+        raise pngs.PngError(f"{folder}: every file name needs a frame number at the end, unlike {plain[0]}")
+    stems = {NUMBER.sub("", path.stem) for path in paths}
     if len(stems) > 1:
-        raise pngs.PngError(f"{folder}: more than one sequence ({', '.join(sorted(stems))}); keep one per folder")
-    if len(paths) > 1 and any(number(path.name) is None for path in paths):
-        raise pngs.PngError(f"{folder}: every file name needs a frame number at the end")
+        raise pngs.PngError(f"{folder}: more than one sequence ({short(sorted(stems))}); keep one per folder")
     return sorted(paths, key=lambda path: (number(path.name) or 0, path.name))
 
 
@@ -95,6 +97,13 @@ def ramp(values, step, floor):
     return values[at] < floor
 
 
+def dropout(values, step, floor, share):
+    """True when step `step` leads into or out of one nearly empty frame between two strong ones."""
+    at = step + 1 if values[step + 1] < values[step] else step
+    # A frame with nothing at all is reported as empty-frame.
+    return 0 < at < len(values) - 1 and 0 < values[at] < floor and min(values[at - 1], values[at + 1]) >= share
+
+
 def jumps(values: list[float], numbers: list[int], share: float) -> list[tuple[int, str]]:
     """[(index, text)] for frames that stand out while the effect is on screen.
 
@@ -105,7 +114,7 @@ def jumps(values: list[float], numbers: list[int], share: float) -> list[tuple[i
     steps = [(b - a) / max(n - m, 1) for a, b, m, n in zip(values, values[1:], numbers, numbers[1:])]
     out: dict[int, str] = {}
     for i, step in enumerate(steps):
-        if abs(step) < share * peak or ramp(values, i, THERE * peak):
+        if abs(step) < share * peak or (ramp(values, i, THERE * peak) and not dropout(values, i, THERE * peak, share * peak)):
             continue
         near = [abs(steps[j]) for j in range(max(0, i - 4), min(len(steps), i + 5)) if abs(j - i) > 1]
         if not near or abs(step) <= RATIO * median(near):

@@ -21,12 +21,12 @@ python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --f
 | `canvas-differs` | error | Có frame khác kích thước, hiệu ứng sẽ lệch chỗ |
 | `no-transparency` | error | Mọi pixel đều đặc, thường do quên xuất alpha |
 | `all-empty` | error | Không frame nào có hình |
-| `light-jump`, `size-jump` | warn | Độ sáng hoặc kích thước nhảy trong một frame khi hiệu ứng đang hiện |
+| `light-jump`, `size-jump` | warn | Độ sáng hoặc kích thước nhảy, hoặc hiệu ứng gần như mất, trong một frame khi đang hiện |
 | `canvas-edge` | warn | Hiệu ứng chạm mép khung, có thể bị cắt cụt |
 | `empty-frame`, `empty-ends` | warn | Frame trống ở giữa, hoặc ở đầu và cuối |
 | `loop-seam`, `loop-double` | warn | Điểm lặp nhảy, hoặc frame cuối trùng frame đầu |
 
-Hiện nhanh từ trống hoặc tắt nhanh về trống trong khoảng bốn frame không bị báo. Đòn đánh có thể cố ý chớp, nên `warn` chỉ là chỗ cần nhìn.
+Tên file cần số frame ở cuối, ví dụ `glow_0001.png` hoặc `glow (1).png`. Hiệu ứng hiện hoặc tắt nhanh trong khoảng bốn frame không bị báo, kể cả khi chỉ hiện một frame. Đòn đánh có thể cố ý chớp, nên `warn` chỉ là chỗ cần nhìn.
 
 ## Mảnh đã tách
 
@@ -39,12 +39,12 @@ python scripts/t3lab.py run png-check/cutout examples/lantern/images --page part
 | `no-transparency` | Còn nguyên nền |
 | `straight-cut` | Nét vẽ kết thúc bằng đường thẳng ở mép ảnh, có thể bị cắt cụt |
 | `specks` | Đốm rời, thường là phần còn sót của mảnh bên cạnh |
-| `fringe` | Viền mềm sáng hoặc tối hơn hẳn màu bên trong, thường do nền cũ còn bám |
+| `fringe` | Viền mềm sáng hoặc tối hơn hẳn màu bên trong, thường do nền cũ còn bám. Art có viền tối vẽ sẵn cũng có thể bị báo |
 | `empty` | Không có hình |
 
 ## Giới hạn
 
-- Đọc PNG 8 và 16 bit không interlace. Lưu lại file nếu lệnh báo không đọc được.
+- Đọc PNG 8 và 16 bit không interlace, kể cả ảnh bảng màu 8 bit. PNG đã nén xuống 1, 2 hoặc 4 bit thì xuất lại dạng RGBA 8 bit.
 - Lệnh không tách ảnh, không vẽ bù và không biết nét vẽ có đúng phong cách hay không. Mép ảnh vẫn cần người nhìn.
 - Viết bằng Python thuần nên ảnh lớn chạy chậm: khoảng một giây cho 1–2 frame 1024×1024.
 

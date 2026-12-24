@@ -29,6 +29,8 @@ MOVED = 0.05      # world units
 TINT = 1 / 255
 # Read by games but not by the sampler, so compared as plain data.
 UNSAMPLED = ("events", "ik", "transform", "path", "physics")
+# Attachment fields the sampler turns into points, and two that only the editor uses.
+SAMPLED = {"x", "y", "rotation", "scaleX", "scaleY", "width", "height", "vertices", "name", "hull", "edges"}
 
 
 class LoopError(ValueError):
@@ -88,6 +90,8 @@ def show_checks(findings, rig) -> None:
         print(f"{item['level'].upper():5} {item['kind']:<22} {frame_text(item['frames'])}, {', '.join(item['parts'])}: {item['message']}")
     if rig.limits:
         print("NOT CHECKED: " + ", ".join(rig.limits))
+    if rig.other_skins:
+        print(f"NOT CHECKED: skin {', '.join(rig.other_skins)} (run check again with --skin NAME)")
     errors = sum(item["level"] == "error" for item in findings)
     print(f"check: {errors} error(s), {len(findings) - errors} warning(s)")
 
@@ -97,7 +101,7 @@ def do_check(args) -> int:
     findings = report_checks(rig, args)
     if args.json:
         args.json.write_text(json.dumps({"source": args.source.name, "sourceSha256": sha256(args.source), "clip": args.clip,
-                                         "findings": findings, "notChecked": rig.limits}, indent=1) + "\n", encoding="utf-8")
+                                         "findings": findings, "notChecked": rig.limits + [f"skin {name}" for name in rig.other_skins]}, indent=1) + "\n", encoding="utf-8")
     show_checks(findings, rig)
     return 1 if findings else 0
 
@@ -174,9 +178,84 @@ def differs(a, b) -> bool:
     return checks.travel(a["points"], b["points"]) > MOVED or any(abs(x - y) > TINT for x, y in zip(a["color"], b["color"]))
 
 
+def unsampled(data) -> dict:
+    """{(clip or None, text, part or None): value} for data that changes the picture but that the sampler does not evaluate."""
+    out = {}
+    for slot in data.get("slots") or []:
+        for key in ("blend", "dark"):
+            out[None, f"{slot['name']}: {key}", slot["name"]] = slot.get(key)
+    for bone in data["bones"]:
+        out[None, f"bone {bone['name']}: inherit mode", None] = bone.get("inherit", "normal")
+    kinds = {}
+    for skin in data.get("skins") or []:
+        out[None, f"skin {skin['name']}: list of bones and constraints", None] = {k: v for k, v in skin.items() if k != "attachments"}
+        for slot, items in (skin.get("attachments") or {}).items():
+            for name, item in items.items():
+                kinds[skin["name"], slot, name] = kind = item.get("type", "region")
+                look = {k: v for k, v in item.items() if kind not in ("region", "mesh") or k not in SAMPLED}
+                look["path"] = item.get("path", item.get("name", name))
+                out[None, f"skin {skin['name']}: image, color or mesh layout of {slot}/{name}", slot] = look
+    for clip, lines in (data.get("animations") or {}).items():
+        for bone, channels in (lines.get("bones") or {}).items():
+            out.update({(clip, f"bone {bone} {channel} keys", None): keys for channel, keys in channels.items() if channel not in pose.BONE})
+        for slot, channels in (lines.get("slots") or {}).items():
+            out.update({(clip, f"{slot} {channel} keys", slot): keys for channel, keys in channels.items() if channel not in pose.SLOT})
+        for skin, slots in (lines.get("attachments") or {}).items():
+            for slot, items in slots.items():
+                for name, channels in items.items():
+                    out.update({(clip, f"{slot}/{name} {channel} keys", slot): keys for channel, keys in channels.items()
+                                if channel != "deform" or kinds.get((skin, slot, name)) != "mesh"})
+    return out
+
+
+def moved_bones(old, new) -> bool:
+    return any(abs(a - b) > 1e-3 for a, b in zip(old[:4], new[:4])) or any(abs(a - b) > MOVED for a, b in zip(old[4:], new[4:]))
+
+
+def constraint_input(before, after, clip, fps) -> list[str]:
+    """Bones that differ, seen or not: a constraint can pass their motion on to the picture."""
+    if set(before.bone_index) != set(after.bone_index):
+        return ["bones added or removed: " + ", ".join(sorted(set(before.bone_index) ^ set(after.bone_index)))]
+    hits: dict[str, set] = {}
+    for number in range(round(before.duration(clip) * fps) + 1):
+        old, new = (rig.world(rig.clip(clip), number / fps + 1e-4) for rig in (before, after))
+        for name, index in before.bone_index.items():
+            if moved_bones(old[index], new[after.bone_index[name]]):
+                hits.setdefault(name, set()).add(number)
+    return [f"clip {clip}: bone {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers)) for name, numbers in hits.items()]
+
+
+def other_skins(before, after, clip, fps, names, marks) -> list[str]:
+    """Parts that only another skin shows. `compare` itself looks at the default skin."""
+    out = []
+    for skin in before.other_skins:
+        if skin not in after.other_skins:
+            continue
+        pair = [pose.Rig(rig.data, skin) for rig in (before, after)]
+        own = [name for name in names if any(slot == name for rig in pair for slot, _ in rig.own)]
+        wrong: dict[str, set] = {}
+        for number, (a, b) in enumerate(zip(*(rig.frames(clip, fps) for rig in pair))):
+            allowed = {part for mark in marks if mark["frames"][0] <= number <= mark["frames"][1] for part in mark["parts"]}
+            for name in own:
+                if name not in allowed and differs(a[name], b[name]):
+                    wrong.setdefault(name, set()).add(number)
+        out += [f"clip {clip}, skin {skin}: {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers))
+                for name, numbers in wrong.items()]
+    return out
+
+
 def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
     """{'outside': [...], 'inside': {part: [ranges]}, 'untouched': [mark numbers]}"""
     outside, inside, untouched = [], {}, []
+    marked = {part for mark in data["marks"] for part in mark["parts"]}
+    for skin in sorted(set(before.other_skins) ^ set(after.other_skins)):
+        outside.append(f"skin {skin} was added or removed")
+    old, new = unsampled(before.data), unsampled(after.data)
+    for clip, text, part in sorted(old.keys() | new.keys(), key=str):
+        key = clip, text, part
+        both = clip is None or (clip in before.clips and clip in after.clips)
+        if both and part not in marked and old.get(key) != new.get(key):
+            outside.append((f"clip {clip}: " if clip else "") + f"{text} changed")
     for key in UNSAMPLED:
         if before.data.get(key) != after.data.get(key):
             outside.append(f"{key} data changed")
@@ -212,10 +291,16 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
                     right.setdefault(name, set()).add(number)
         for name, numbers in wrong.items():
             outside.append(f"clip {clip}: {name} changed at " + ", ".join(frame_text(run) for run in checks.runs(numbers)))
+        outside += other_skins(before, after, clip, data["fps"], names, marks)
+        if before.limits and not data["marks"]:
+            outside += constraint_input(before, after, clip, data["fps"])
         if marks:
             inside = {name: checks.runs(numbers) for name, numbers in right.items()}
             untouched = [i for i, mark in enumerate(marks, 1)
                          if not any(mark["frames"][0] <= n <= mark["frames"][1] for part in mark["parts"] for n in right.get(part, ()))]
+    if not outside:
+        a, b = checks.setup_frame(before), checks.setup_frame(after)
+        outside += [f"setup pose: {name} changed" for name in names if name not in marked and differs(a[name], b[name])]
     return {"outside": outside, "inside": inside, "untouched": untouched}
 
 
@@ -230,9 +315,11 @@ def do_compare(args) -> int:
     for number in result["untouched"]:
         print(f"MISSED   mark {number} did not change")
     limits = sorted(set(before.limits + after.limits))
-    if limits:
-        print("NOT COMPARED: motion from " + ", ".join(limits))
     good = not result["outside"] and not result["untouched"]
+    if limits and good and not args.marks:
+        print("NOT PLAYED: " + ", ".join(limits) + "; the settings, keys and bones behind them are the same")
+    elif limits:
+        print("NOT COMPARED: motion from " + ", ".join(limits))
     if args.marks:
         print("compare: only the marked parts and frames changed" if good else "compare: does not match the marks")
     else:
@@ -267,7 +354,7 @@ def do_handoff(args) -> int:
             "## Checked", "", "- The approval file from the review page matches this exact JSON.", "- Mesh, draw order and motion checks: no errors."]
     text += ["", "Warnings still open at approval:", "", *warnings] if warnings else []
     text += ["", "## Not checked", "", "- Import and playback in the game engine", "- Mixing with other clips", "- Performance on a device"]
-    text += [f"- {limit}" for limit in rig.limits]
+    text += [f"- {limit}" for limit in rig.limits + [f"skin {name}" for name in rig.other_skins]]
     text += ["", "## Files", "", "| File | SHA-256 |", "| --- | --- |", *(f"| {name} | `{sha256(out / name)}` |" for _, name in rows), ""]
     (out / "HANDOFF.md").write_text("\n".join(text), encoding="utf-8", newline="\n")
     print(out / "HANDOFF.md")

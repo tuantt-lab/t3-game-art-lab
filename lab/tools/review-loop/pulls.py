@@ -6,6 +6,10 @@ that read them, to the bones those constraints move, and on to the next
 constraint in the file's order. Turn (rotation, scale, shear) and shift
 (position) are followed apart, because IK reads only the position of its
 target. It says what can move and why, never how far.
+
+Three things do not count as a change: a difference no larger than export
+rounding, setup data that the clip's keys override, and a new place in the order
+among constraints that share no bone.
 """
 from __future__ import annotations
 
@@ -13,22 +17,46 @@ import checks
 import pose
 
 KINDS = ("ik", "transform", "path", "physics")
-SAME = 1e-6  # no tolerance on purpose: a nearly straight limb turns a tiny difference into a visible one
+# Spine writes positions, angles and lengths with two decimals, and the rest with three or more. Half of the last digit
+# can be lost, twice for a bone because its keys come on top of the setup pose.
+PLACE, SCALE, OTHER = 0.0101, 0.00101, 0.00051
+SCALES = {"scaleX", "scaleY"}
+PLACES = {"x", "y", "rotation", "shearX", "shearY", "length", "lengths", "width", "height", "softness", "vertices"}
+VERTEX = ("bone", "x", "y", "weight")
 TURN = {"rotation", "scaleX", "scaleY", "shearX", "shearY", "inherit", "parent"}
 SHIFT = {"x", "y", "parent"}
-SIZE = {"scaleX", "scaleY", "length"}
+SIZE = {"scaleX", "scaleY", "length", "inherit"}  # the runtime skips two bone IK when either bone has another inherit mode
 IK = {"mix": 1.0, "softness": 0.0}
 SHAPE, MOVE = ("mixRotate", "mixScaleX", "mixScaleY", "mixShearY"), ("mixX", "mixY")
 # In the order of their curves.
 TRANSFORM = dict.fromkeys(("mixRotate", "mixX", "mixY", "mixScaleX", "mixScaleY", "mixShearY"), 1.0)
 PATH_MIX = dict.fromkeys(("mixRotate", "mixX", "mixY"), 1.0)
 PHYSICS = {"inertia": 1.0, "strength": 100.0, "damping": 1.0, "mass": 1.0, "wind": 0.0, "gravity": 0.0, "mix": 1.0}
+# What `settings` reads. The rest of a constraint cannot be keyed.
+KEYED = {"mix", "softness", "bendPositive", "compress", "stretch", "position", "spacing", *TRANSFORM, *PHYSICS}
 KEYS, SETUP = "its keys changed", "its setup changed"
 UNSEEN = {"path", "point", "boundingbox"}
 
 
-def apart(a, b) -> bool:
-    return abs(a - b) > SAME
+def apart(a, b, name="") -> bool:
+    return abs(a - b) > (PLACE if name in PLACES else SCALE if name in SCALES else OTHER)
+
+
+def alike(a, b, name="") -> bool:
+    """Equal apart from export rounding. A tuple is one influence of a mesh or path vertex."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(alike(a[key], b[key], key) for key in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        names = VERTEX if isinstance(a, tuple) else [name] * len(a)
+        return len(a) == len(b) and all(map(alike, a, b, names))
+    if all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in (a, b)):
+        return not apart(a, b, name)
+    return a == b
+
+
+def near(a, b) -> bool:
+    """For two dicts that are `alike`: whether a number still differs, by more than the noise of adding up floats."""
+    return any(abs(a[key] - b[key]) > 1e-6 for key in a if isinstance(a[key], float))
 
 
 def filled(entry) -> dict:
@@ -75,10 +103,59 @@ def works(kind, entry, now) -> bool:
     return any(value for name, value in now.items() if name.startswith("mix"))
 
 
+def check(rig) -> None:
+    """Stop at constraint data that Spine would not export, which happens when a JSON file is edited by hand."""
+    for kind in KINDS:
+        names = []
+        for entry in rig.data.get(kind) or []:
+            name = entry.get("name")
+            if not name or name in names:
+                raise pose.RigError(f"{kind} constraints: " + (f"two are named {name}" if name else "one has no name"))
+            names.append(name)
+            lost = [field for field in (("bone",) if kind == "physics" else ("bones", "target")) if not entry.get(field)]
+            lost += [f"valid {field}" for field in sorted(KEYED | {"order"}) if not isinstance(entry.get(field, 0), (int, float))]
+            if lost:
+                raise pose.RigError(f"{kind} constraint {name}: no {', no '.join(lost)}")
+        for clip, lines in rig.clips.items():
+            lost = sorted((lines.get(kind) or {}).keys() - {*names, *([""] if kind == "physics" else [])})
+            if lost:
+                raise pose.RigError(f"clip {clip}: keys for {kind} constraint {', '.join(lost)}, which does not exist")
+
+
 def constraints(data) -> dict:
     """{(kind, name): entry} in the order the runtime applies them."""
     found = [(entry.get("order", 0), (kind, entry["name"]), entry) for kind in KINDS for entry in data.get(kind) or []]
     return {key: entry for _, key, entry in sorted(found, key=lambda item: item[0])}
+
+
+def moved_by(entry) -> list:
+    return entry.get("bones") or [entry["bone"]]
+
+
+def ahead(rigs, entries) -> list:
+    """Per version: {constraint: the constraints that run before it and share a bone with it}."""
+    reads, writes = {}, {}
+    for rig, mine in zip(rigs, entries):
+        for key, entry in mine.items():
+            bones = set(moved_by(entry))
+            writes.setdefault(key, set()).update(bones)
+            seen = bones | (path_bones(rig, entry["target"]) if key[0] == "path" else {entry.get("target")} - {None})
+            for name in list(seen):
+                while name := rig.bones[rig.bone_index[name]].get("parent"):
+                    seen.add(name)
+            reads.setdefault(key, set()).update(seen)
+    out = []
+    for mine in entries:
+        keys = [key for key in mine if all(key in side for side in entries)]
+        out.append({key: {first for first in keys[:at] if writes[first] & reads[key] or writes[key] & reads[first]} for at, key in enumerate(keys)})
+    return out
+
+
+def path_bones(rig, slot) -> set:
+    """The slot's bone and every bone that carries a path the slot can show."""
+    names = {name for skin in rig.data.get("skins") or [] for name, item in ((skin.get("attachments") or {}).get(slot) or {}).items()
+             if item.get("type") == "path"}
+    return {rig.slots[rig.slot_index[slot]]["bone"]}.union(*(carriers(rig, slot, name) for name in names))
 
 
 def images(data, slot, name) -> list:
@@ -97,8 +174,10 @@ def carriers(rig, slot, name) -> set:
         if not item.get("vertices"):
             out.add(own)
             continue
-        out.update(own if bone is None else rig.bones[bone]["name"]
-                   for vertex in pose.influences(item) for bone, _, _, weight in vertex if weight)
+        used = {bone for vertex in pose.influences(item) for bone, _, _, weight in vertex if weight}
+        if any(bone is not None and not 0 <= bone < len(rig.bones) for bone in used):
+            raise pose.RigError(f"{slot}/{name}: a weight names a bone that does not exist")
+        out.update(own if bone is None else rig.bones[bone]["name"] for bone in used)
     return out
 
 
@@ -114,7 +193,13 @@ class Pulls:
         orders = [[*mine, *(key for key in other if key not in mine)] for mine, other in (self.entries, self.entries[::-1])]
         self.orders = orders[:1] if orders[0] == orders[1] else orders
         self.shaken: dict[tuple, tuple] = {}  # physics constraint -> (time, reason) of the last change it felt
-        self.felt: set[tuple] = set()  # (kind, constraint) and ("deform", path slot) whose own keys had an effect in the last `at`
+        self.rounded = False  # whether a difference was small enough to be export rounding
+        first, second = ahead(self.rigs, self.entries)
+        fixed = [{key: {name: value for name, value in entry.items() if value and name not in KEYED | {"order"}} for key, entry in side.items()}
+                 for side in self.entries]
+        # Constraints that are not in both versions, that no longer have the same setup, or that run after others than before.
+        self.rebuilt = {key for key in self.entries[0].keys() | self.entries[1].keys()
+                        if key not in first or not alike(fixed[0][key], fixed[1][key]) or first[key] != second[key]}
         self._carriers: dict[tuple, set] = {}
         sides = [{bone["name"]: (bone, (lines.get("bones") or {}).get(bone["name"])) for bone in rig.bones}
                  for rig, lines in zip(self.rigs, self.clips)]
@@ -127,7 +212,6 @@ class Pulls:
     def at(self, time) -> dict:
         """{bone: {(kind, name): reason}} for the bones a constraint can place differently at `time`."""
         out: dict[str, dict] = {}
-        self.felt = set()
         if self.same:
             return out
         own = self._own(time)
@@ -185,9 +269,11 @@ class Pulls:
                 out[name] = TURN | SHIFT | SIZE
                 continue
             a, b = (self._bone(side, name, time) for side in (0, 1))
-            changed = {key for key in a if (apart(a[key], b[key]) if isinstance(a[key], float) else a[key] != b[key])}
+            changed = {key for key in a if not alike(a[key], b[key], key)}
             if changed:
                 out[name] = changed
+            else:
+                self.rounded |= near(a, b)
         return out
 
     def _spread(self, own, pulled, time) -> dict:
@@ -223,16 +309,21 @@ class Pulls:
         old, new = (entries.get(key) for entries in self.entries)
         entry = new or old
         sides = [(side, settings(kind, side, clip, time)) for side, clip in zip((old, new), self.clips) if side]
+        first, second = (clip.get(kind) or {} for clip in self.clips)
+        keyed = any(first.get(name) != second.get(name) for name in (key[1], ""))
         now = [values for _, values in sides]
         if not any(works(kind, *side) for side in sides):
             return {}
-        bones = list(dict.fromkeys(bone for side, _ in sides for bone in side.get("bones") or [side["bone"]]))
+        bones = list(dict.fromkeys(bone for side, _ in sides for bone in moved_by(side)))
         turn, shift = state["turn"], state["shift"]
         resized = {bone: f"bone {bone} changed" for bone in bones if own.get(bone, set()) & SIZE}
         shapes, moves = (any(values.get(name) for values in now for name in names) for names in (SHAPE, MOVE))
-        reasons = [SETUP if old != new else None]
+        reasons = [SETUP if key in self.rebuilt else None]
         if old and new:
-            reasons.append(KEYS if any(apart(value, now[1].get(name, 0)) for name, value in now[0].items()) else None)
+            if alike(*now):
+                self.rounded |= near(*now)
+            else:
+                reasons.append(KEYS if keyed else SETUP)
         if kind == "ik":
             # Turning the second bone by itself does not reach the first one.
             reasons += [shift.get(entry["target"]), turn.get(bones[0]), *(shift.get(bone) for bone in bones), resized.get(bones[-1])]
@@ -247,8 +338,6 @@ class Pulls:
             if not any(found for _, found in paths):
                 return {}
             reasons += [self._path(entry["target"], paths, time, turn, shift), *(turn.get(bone) or resized.get(bone) for bone in bones)]
-            if f"path {entry['target']} changed" in reasons:
-                self.felt.add(("deform", entry["target"]))
         else:
             reasons += [turn.get(bones[0]), shift.get(bones[0]), resized.get(bones[0]),
                         "the reference scale changed" if apart(*self.scales) else None]
@@ -262,8 +351,6 @@ class Pulls:
         if not reason:
             # Each bone's own part of the mix. It turned or shifted before this constraint.
             return {bone: (turn.get(bone) or shift[bone], False, False) for bone in bones if bone in turn or bone in shift}
-        if reason.startswith(KEYS):
-            self.felt.add(key)
         # IK turns the first bone in place, and that carries the second one along.
         return {bone: (reason, shapes, moves or kind == "ik" and bone != bones[0]) for bone in bones}
 
@@ -284,18 +371,19 @@ class Pulls:
             if slot in rig.slot_index:
                 key = pose.held(((clip.get("slots") or {}).get(slot) or {}).get("attachment") or [], time)
                 name = key.get("name") if key else rig.slots[rig.slot_index[slot]].get("attachment")
-                out.append((name, [(skin, item) for skin, item in images(rig.data, slot, name) if item.get("type") == "path"]))
+                out.append((name, [(skin, {**item, "vertices": pose.influences(item)}) for skin, item in images(rig.data, slot, name)
+                                   if item.get("type") == "path"]))
         return out
 
     def _path(self, slot, paths, time, turn, shift):
         """What changed in the path itself: the attachment, its deform keys or the bones that carry it."""
         changed = f"path {slot} changed"
-        if len(paths) < 2 or paths[0] != paths[1]:
+        if len(paths) < 2 or not alike(*map(list, paths)):
             return changed
         name, found = paths[0]
         for skin, item in found:
             a, b = (pose.deform((((clip.get("attachments") or {}).get(skin) or {}).get(slot) or {}).get(name, {}).get("deform"), time)
                     or (lambda at: 0.0) for clip in self.clips)
-            if any(apart(a(at), b(at)) for at in range(2 * sum(map(len, pose.influences(item))))):
+            if any(apart(a(at), b(at), "vertices") for at in range(2 * sum(map(len, item["vertices"])))):
                 return changed
         return next((turn.get(bone) or shift[bone] for bone in sorted(self.carriers(slot, (name, name))) if bone in turn or bone in shift), None)

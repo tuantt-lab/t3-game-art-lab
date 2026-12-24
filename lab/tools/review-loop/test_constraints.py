@@ -132,7 +132,62 @@ class ConstraintTests(unittest.TestCase):
             # One more key on the way, equal to what was there.
             data["animations"]["move"]["ik"]["reach"].insert(1, {"time": 0.5, "mix": 0.5, "bendPositive": False})
         ramp = keys("ik", "reach", [{"mix": 1, "bendPositive": False}, {"time": 1, "mix": 0, "bendPositive": False}])
-        self.assertEqual(compare(redundant, setup=ramp)["outside"], ["clip move: ik keys of reach changed"])
+        self.assertEqual(compare(redundant, setup=ramp)["outside"], [])
+
+        def reaches_nothing(data):
+            data["bones"].append({"name": "spare", "parent": "root", "x": 9})
+            data["ik"].append({"name": "idle", "order": 4, "bones": ["spare"], "target": "goal"})
+        swing = keys("ik", "idle", [{}, {"time": 0.5, "mix": 0.2}])
+        self.assertEqual(compare(swing, setup=reaches_nothing)["outside"], [])
+
+        def keyed_over(data):
+            data["ik"][0]["mix"] = 0.3
+        always = keys("ik", "reach", [{"mix": 1, "bendPositive": False}])
+
+        def both(data):
+            always(data)
+            data["animations"]["rest"]["ik"] = {"reach": [{"mix": 1, "bendPositive": False}]}
+        self.assertEqual(compare(keyed_over, setup=both)["outside"], [])
+        self.assertEqual(sorted(listed(line.replace("rest", "move") for line in compare(keyed_over, setup=always)["outside"])), sorted(LEG))
+
+    def test_export_rounding(self):
+        def nudge(data):
+            bone(data, "goal")["x"] += 0.01
+            data["path"][0]["position"] += 0.0004
+        result = compare(nudge)
+        self.assertEqual((result["outside"], result["rounded"]), ([], True))
+        self.assertFalse(compare(lambda data: None)["rounded"])
+        self.assertEqual(sorted(listed(compare(lambda data: bone(data, "goal").update(x=40.03))["outside"])), sorted(LEG))
+        self.assertEqual(sorted(listed(compare(lambda data: data["path"][0].update(position=0.202))["outside"])), ["car", "van"])
+
+    def test_order(self):
+        def swap(first, second):
+            def change(data):
+                a, b = (next(entry for kind in ("ik", "transform", "path", "physics") for entry in data[kind] if entry["name"] == name)
+                        for name in (first, second))
+                a["order"], b["order"] = b["order"], a["order"]
+            return change
+        self.assertEqual(compare(swap("ride", "sway"))["outside"], [])
+        self.assertEqual(sorted(listed(compare(swap("carry", "reach"))["outside"])), sorted(LEG))
+
+        def insert(data):
+            for kind in ("ik", "transform", "path", "physics"):
+                for entry in data[kind]:
+                    entry["order"] += 1
+            data["bones"].append({"name": "spare", "parent": "root", "x": 9})
+            data["ik"].append({"name": "idle", "order": 0, "bones": ["spare"], "target": "lead"})
+        self.assertEqual(compare(insert)["outside"], [])
+
+    def test_a_mark_does_not_allow_another_rig(self):
+        def stretch(data):
+            data["ik"][0]["stretch"] = True
+        result = compare(stretch, LEG, touch=False)
+        self.assertIn("clip move: thigh, shin, foot may have moved at frames 0-30, pulled by ik constraint reach: its setup changed", result["outside"])
+
+    def test_inherit_of_the_second_ik_bone(self):
+        def inherit(data):
+            data["animations"]["move"]["bones"]["shin"] = {"inherit": [{"time": 0.5, "inherit": "noScale"}, {"time": 0.6667, "inherit": "normal"}]}
+        self.assertEqual(sorted(listed(compare(inherit)["outside"])), sorted(LEG))
 
     def test_changes_a_constraint_does_not_read(self):
         # IK reads the position of its target, and this transform constraint copies only the position.
@@ -185,7 +240,6 @@ class ConstraintTests(unittest.TestCase):
         for clip, last in (("move", 30), ("rest", 15)):
             self.assertIn(f"clip {clip}: thigh, shin, foot may have moved at frames 0-{last}, pulled by ik constraint reach: bone goal changed", lines)
         lines = compare(lambda data: data["ik"][0].update(stretch=True))["outside"]
-        self.assertIn("ik data changed", lines)
         self.assertIn("clip rest: thigh, shin, foot may have moved at frames 0-15, pulled by ik constraint reach: its setup changed", lines)
         lines = compare(lambda data: bone(data, "shin").update(length=50))["outside"]
         self.assertIn("clip rest: thigh, shin, foot may have moved at frames 0-15, pulled by ik constraint reach: bone shin changed", lines)
@@ -253,12 +307,45 @@ class ConstraintTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("NOT PLAYED: ik constraint, path constraint, physics constraint, transform constraint;", out)
 
+    def test_a_broken_file_is_named_without_a_traceback(self):
+        def weight(data):
+            data["skins"][0]["attachments"]["hat"]["hat"] = {"type": "mesh", "uvs": [0, 0, 1, 0, 1, 1], "triangles": [0, 1, 2],
+                                                             "vertices": [1, 99, 0, 0, 1, 1, 99, 9, 0, 1, 1, 99, 9, 9, 1]}
+        breaks = {
+            "no target": (lambda data: data["ik"][0].pop("target"), "ik constraint reach: no target"),
+            "two of one name": (lambda data: data["ik"].append(dict(data["ik"][0])), "two are named reach"),
+            "mix as text": (lambda data: data["ik"][0].update(mix="full"), "no valid mix"),
+            "keys for nothing": (keys("ik", "gone", [{}]), "keys for ik constraint gone, which does not exist"),
+            "lost bone": (lambda data: data["path"][0].update(bones=["gone"]), "gone"),
+            "constraints as an object": (lambda data: data.update(ik={"reach": {}}), "Spine 4.2 JSON format"),
+            "weight": (weight, ""),
+        }
+        marks = {"clip": "move", "marks": [{"frames": [0, 30], "parts": ["hat"], "note": ""}]}
+        for name, (change, text) in breaks.items():
+            with self.subTest(name):
+                after, err = limb(), io.StringIO()
+                change(after)
+                with contextlib.redirect_stderr(err):
+                    code, _ = self.run_compare(limb(), after, marks)
+                self.assertEqual(code, 2)
+                self.assertIn(text, err.getvalue())
+
     def test_output_without_constraints(self):
         after = skeleton()
         after["animations"]["wave"]["bones"]["tag"] = {"rotate": [{"time": 0.5}, {"time": 0.7, "value": 30}, {"time": 1}]}
         marks = {"clip": "wave", "marks": [{"frames": [15, 30], "parts": ["tag"], "note": ""}]}
         self.assertEqual(self.run_compare(skeleton(), after, marks),
                          (0, "CHANGED  tag: frames 16-29 (marked)\ncompare: only the marked parts and frames changed\n"))
+        # A path that no constraint follows is not compared, as before.
+        plain = limb()
+        for kind in ("ik", "transform", "path", "physics"):
+            del plain[kind]
+        after = copy.deepcopy(plain)
+        after["animations"]["move"]["bones"]["hat"]["rotate"][1]["value"] = 40
+        marks = {"clip": "move", "marks": [{"frames": [0, 30], "parts": ["hat"], "note": ""}]}
+        code, out = self.run_compare(plain, after, marks)
+        self.assertEqual(code, 0)
+        self.assertIn("NOT COMPARED: motion from path attachment\n", out)
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
@@ -289,7 +376,8 @@ class RuntimeTests(unittest.TestCase):
             data["animations"]["move"]["bones"]["hip"]["translate"][1]["y"] = -40
         more = {"ik parent": lift_hip, "setup pose": lambda data: bone(data, "goal").update(y=-80),
                 "bone length": lambda data: bone(data, "shin").update(length=50),
-                "reset": keys("physics", "sway", {"reset": [{"time": 0.7}]})}
+                "reset": keys("physics", "sway", {"reset": [{"time": 0.7}]}),
+                "inherit": lambda data: data["animations"]["move"]["bones"].update(shin={"inherit": [{"time": 0.5, "inherit": "noScale"}]})}
         for name, change in {**{name: edit[0] for name, edit in EDITS.items()}, **more}.items():
             with self.subTest(name):
                 after = limb()
@@ -299,7 +387,10 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual({part: sorted(frames - found.get(part, set())) for part, frames in moved.items()}, dict.fromkeys(moved, []))
 
     def test_edits_that_are_not_listed_do_not_move_anything(self):
-        for name, change in {"goal turns": move("goal", value=30), "lead turns": move("lead", value=30)}.items():
+        def swap(data):
+            data["path"][0]["order"], data["physics"][0]["order"] = 3, 2
+        for name, change in {"goal turns": move("goal", value=30), "lead turns": move("lead", value=30), "order": swap,
+                             "rounding": lambda data: bone(data, "goal").update(x=40.01)}.items():
             with self.subTest(name):
                 after = limb()
                 change(after)

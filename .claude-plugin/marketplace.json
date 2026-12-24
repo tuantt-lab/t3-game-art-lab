@@ -1,0 +1,74 @@
+{
+  "name": "t3-game-art-lab",
+  "description": "Skills and checking tools for 2D game art and animation: Spine, VFX, Photoshop, After Effects and Unity.",
+  "owner": {
+    "name": "tuantt-lab",
+    "url": "https://github.com/tuantt-lab"
+  },
+  "plugins": [
+    {
+      "name": "game-art-spine",
+      "displayName": "Game Art Lab: Spine animation",
+      "source": "./",
+      "description": "Plan, review and revise Spine 4.2 clips, and check rigs from their JSON export. Includes the review-loop and rig-check tools (Python 3.11+).",
+      "homepage": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "repository": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "license": "MIT",
+      "keywords": ["spine", "2d-animation", "rigging", "game-art"],
+      "skills": [
+        "./t3/.agents/skills/t3-review-loop",
+        "./t3/.agents/skills/t3-spine-rigging",
+        "./t3/.agents/skills/t3-animation-fundamentals"
+      ]
+    },
+    {
+      "name": "game-art-2d",
+      "displayName": "Game Art Lab: 2D art and Photoshop",
+      "source": "./",
+      "description": "Fit new art to a game's style, split and export Photoshop layers, prepare sprites and atlases, and hand assets between apps. Includes the png-check tool (Python 3.11+).",
+      "homepage": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "repository": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "license": "MIT",
+      "keywords": ["game-art", "photoshop", "sprites"],
+      "skills": [
+        "./t3/.agents/skills/t3-art-direction",
+        "./t3/.agents/skills/t3-2d-art-prep",
+        "./t3/.agents/skills/t3-photoshop-assets",
+        "./t3/.agents/skills/t3-cross-app-handoff",
+        "./t3/.agents/skills/t3-git-lfs-assets"
+      ]
+    },
+    {
+      "name": "game-art-vfx",
+      "displayName": "Game Art Lab: VFX and After Effects",
+      "source": "./",
+      "description": "Design 2D game effects in layers, write After Effects expressions and scripts, and check rendered PNG sequences. Includes the png-check tool (Python 3.11+).",
+      "homepage": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "repository": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "license": "MIT",
+      "keywords": ["vfx", "after-effects", "game-art"],
+      "skills": [
+        "./t3/.agents/skills/t3-vfx-layers",
+        "./t3/.agents/skills/t3-after-effects-basics",
+        "./t3/.agents/skills/t3-after-effects-scripting"
+      ]
+    },
+    {
+      "name": "game-art-unity",
+      "displayName": "Game Art Lab: Unity",
+      "source": "./",
+      "description": "Unity animation, the Spine runtime, particles and shaders, mobile textures and asset organization.",
+      "homepage": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "repository": "https://github.com/tuantt-lab/t3-game-art-lab",
+      "license": "MIT",
+      "keywords": ["unity", "spine", "vfx", "game-art"],
+      "skills": [
+        "./t3/.agents/skills/t3-unity-animation",
+        "./t3/.agents/skills/t3-spine-unity-runtime",
+        "./t3/.agents/skills/t3-unity-vfx-shaders",
+        "./t3/.agents/skills/t3-unity-mobile-textures",
+        "./t3/.agents/skills/t3-unity-asset-organization"
+      ]
+    }
+  ]
+}

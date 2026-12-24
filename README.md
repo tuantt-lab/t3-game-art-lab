@@ -4,49 +4,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](docs/getting-started.md)
 
-[English](README.en.md) · **Tiếng Việt**
+**English** · [Tiếng Việt](README.vi.md)
 
-**Vòng làm và sửa clip Spine cùng trợ lý AI: máy soát lỗi trước, người xem đánh dấu đúng khung cần sửa, trợ lý chỉ sửa chỗ đó.**
+**Skills and checking tools that help Claude Code or Codex with 2D game art: Spine rigs and animation, VFX, Photoshop, After Effects and Unity.**
 
-![Ba bản của một clip đèn lồng: máy báo bốn lỗi, người xem đánh dấu tua đèn, bản sửa chỉ đổi tua đèn](docs/assets/review-loop.webp)
+It is for artists, animators and VFX artists on 2D games. You do not need to program: the assistant reads the guides and runs the commands, and you look at the picture and decide.
 
-*Mẫu có sẵn trong repo, chạy đúng tốc độ. Bản 1 có bốn lỗi cố ý, bản 2 đã sạch lỗi và có một chỗ được đánh dấu, bản 3 chỉ đổi tua đèn.*
+The tools read exported Spine 4.2 JSON and PNG files. They do not open or drive any of these apps, generate art, or judge whether motion looks good. [Current limits](#current-limits)
 
-## Dành cho ai
+## Try it in a minute
 
-Artist, animator và người làm VFX game 2D dùng Spine, Photoshop, After Effects hoặc Unity cùng một trợ lý AI như Codex hay Claude Code. Bạn không cần biết lập trình: trợ lý đọc hướng dẫn, chạy lệnh, còn bạn xem hình và quyết định.
-
-| Việc hằng ngày | Đưa cho trợ lý | Nhận lại |
-| --- | --- | --- |
-| Sửa clip theo góp ý mà không động phần đã duyệt | File JSON xuất từ Spine và ghi chú | Bản mới, kèm kết quả so từng frame với bản cũ |
-| Soát rig trước khi giao | File JSON và thư mục ảnh | Danh sách ảnh thiếu, xương thừa, weight sai, key lệch frame |
-| Soát hiệu ứng render từ After Effects | Thư mục chuỗi PNG | Frame thiếu, chỗ chớp sáng, chỗ bị cắt mép, điểm lặp hở |
-| Kiểm mảnh vừa tách trong Photoshop | Các file PNG đã tách | Trang xem mép ảnh trên ba màu nền và chỗ nghi còn sót nền |
-| Vẽ thêm art, dựng hiệu ứng, lập ý clip mới | Ảnh trong game và yêu cầu | Trợ lý làm theo các bước có sẵn, bạn duyệt |
-
-**Nhờ trợ lý xem repo này:** gửi link repo và bảo trợ lý đọc [docs/ai-start.md](docs/ai-start.md) trước. Trang đó ghi việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
-
-## Vì sao có vòng này
-
-Nhờ trợ lý sửa "tua đèn cứng quá", bạn thường nhận lại một clip mà vài chỗ đã duyệt cũng đổi theo. Vòng này giữ ba điều:
-
-- **Người chốt hình.** Trợ lý không tự duyệt. Bước bàn giao đòi file duyệt đúng bản đang giao.
-- **Chỉ sửa chỗ được đánh dấu.** Mỗi dấu gồm khoảng frame, phần hình và ghi chú. Lệnh `compare` so từng frame và báo nếu phần khác bị đổi.
-- **Máy soát trước.** Lưới gấp, điểm lặp hở, frame nhảy và thứ tự vẽ được kiểm bằng số trước khi gửi người xem.
-
-| Bước | Ai làm | Kết quả |
-| --- | --- | --- |
-| 1. Đề bài ngắn | Người và trợ lý | Năm dòng, mỗi dòng kiểm được |
-| 2. Dựng hoặc sửa clip | Trợ lý hoặc artist | File JSON mới, bản cũ còn nguyên |
-| 3. `check` | Máy | Danh sách lỗi theo frame |
-| 4. `preview` và `page` | Người xem | Video 1× và danh sách chỗ cần sửa |
-| 5. `brief` rồi sửa | Trợ lý | Chỉ đổi key trong vùng được đánh dấu |
-| 6. `compare` | Máy | Xác nhận phần còn lại đứng yên |
-| 7. `handoff` | Người duyệt, máy gom file | Bản giao kèm SHA-256 và phần chưa kiểm |
-
-## Chạy thử
-
-Cần Git và Python 3.11 trở lên. Chưa cần cài gì khác:
+You need Git and Python 3.11 or later, nothing else. This checks a sample Spine clip:
 
 ```sh
 git clone https://github.com/tuantt-lab/t3-game-art-lab.git
@@ -54,7 +22,7 @@ cd t3-game-art-lab
 python scripts/t3lab.py run review-loop/loop check examples/lantern/lantern-v1.json --clip gust --loop
 ```
 
-Lệnh tìm ra bốn lỗi cố ý và trả mã 1:
+It finds the four deliberate faults and exits with code 1:
 
 ```text
 ERROR mesh-fold              frames 32-35, tassel: 1 triangle(s) turn over, so the texture folds on itself
@@ -64,7 +32,7 @@ WARN  pop                    frames 50-51, tassel: moves much further in this fr
 check: 2 error(s), 2 warning(s)
 ```
 
-Kiểm rằng bản 3 chỉ đổi phần được đánh dấu:
+Now confirm that version 3 changed only what was marked:
 
 ```sh
 python scripts/t3lab.py run review-loop/loop compare examples/lantern/lantern-v2.json examples/lantern/lantern-v3.json examples/lantern/lantern-v2-marks.json
@@ -75,35 +43,118 @@ CHANGED  tassel: frames 35-95 (marked)
 compare: only the marked parts and frames changed
 ```
 
-Rig, chuỗi frame hiệu ứng và mảnh ảnh đã tách cũng có mẫu để thử. [Lệnh và kết quả đúng của từng mẫu](docs/ai-start.md#tự-kiểm)
+There are samples for the other checks too: a clean rig, an effect sequence with three deliberate faults, and separated image parts with one spot to look at. The last two exit with code 1.
 
-Trên macOS và Linux, dùng `python3` nếu máy không có lệnh `python`.
-
-**[Chạy trọn vòng trên mẫu đèn lồng](examples/lantern/README.md)**, gồm video và trang đánh dấu. Hai bước đó cần thêm Spine Runtime (bạn tự tải, có giấy phép riêng), Chrome hoặc Edge, và FFmpeg.
-
-![Trang đánh dấu trong trình duyệt, ô cam quanh tua đèn](docs/assets/review-page.png)
-
-## Giới hạn hiện tại
-
-- Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm.
-- Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.
-- Công cụ không điều khiển Spine, Photoshop, After Effects hay Unity. Clip trong game vẫn cần người mở kiểm.
-
-## Dùng với Codex hoặc Claude Code
-
-Skill [`t3-review-loop`](t3/.agents/skills/t3-review-loop/SKILL.md) hướng dẫn trợ lý đi đúng bảy bước trên. Cài xong, mở phiên mới và giao việc như bình thường:
-
-> Sửa clip `gust` trong `lantern-v2.json` theo `lantern-v2-marks.json`. Giữ nguyên phần không được đánh dấu.
-
-Windows, cho Codex và Claude Code:
-
-```powershell
-.\setup.ps1          # xem trước, không ghi gì
-.\setup.ps1 -Apply   # cài
-.\t3lab doctor       # kiểm
+```sh
+python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
+python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --fps 24 --loop
+python scripts/t3lab.py run png-check/cutout examples/lantern/images
 ```
 
-macOS, cho Claude Code:
+On macOS and Linux, use `python3` if `python` is not available.
+
+## What it helps with
+
+| Everyday job | Give the assistant | You get |
+| --- | --- | --- |
+| Revise a clip without touching approved parts | The JSON exported from Spine and your notes | A new version, compared with the old one frame by frame |
+| Check a rig before delivery | The JSON and the images folder | Missing images, idle bones, wrong weights, keys between frames |
+| Check an effect rendered from After Effects | The folder with the PNG sequence | Missing frames, flashes, clipped edges, an open loop |
+| Check parts just cut out in Photoshop | The separated PNG files | A page that shows every edge on three backgrounds, and likely background leftovers |
+| Paint missing art, build an effect, plan a new clip | Pictures from the game and your request | The assistant follows the written steps, and you approve |
+
+**To let an assistant look at this repository:** send it the link and ask it to read [docs/ai-start.md](docs/ai-start.md) first. That page lists which skill fits which job, commands to verify the tools, and the limits.
+
+## A loop for Spine clips
+
+The largest part of the repository is a loop for making and revising Spine clips: numeric checks run first, a person marks the exact frames to change, and the assistant edits only those.
+
+![Three versions of a lantern clip: four faults found, the tassel marked, a revision that changes only the tassel](docs/assets/review-loop.webp)
+
+*The sample in this repository, at real speed. Version 1 has four deliberate faults, version 2 is clean and has one mark, version 3 changes only the tassel.*
+
+Ask an assistant to fix "the tassel is too stiff" and you often get back a clip where parts you had approved have moved too. This loop holds to three rules:
+
+- **A person decides the look.** The assistant never approves its own work. Handoff requires an approval file made for the exact version being delivered.
+- **Only marked areas change.** A mark is a frame range, a part and a note. `compare` checks every frame and reports anything else that moved.
+- **Checks run before anyone looks.** Mesh folds, loop seams, single-frame jumps and draw order are tested by number first.
+
+| Step | Who | Result |
+| --- | --- | --- |
+| 1. Short brief | Person and assistant | Five lines, each one checkable |
+| 2. Build or edit | Assistant or artist | A new JSON file; old versions stay |
+| 3. `check` | Tool | Faults listed by frame |
+| 4. `preview` and `page` | Reviewer | 1× video and a list of changes |
+| 5. `brief`, then edit | Assistant | Keys changed inside the marks only |
+| 6. `compare` | Tool | Confirmation that the rest did not move |
+| 7. `handoff` | Reviewer approves, tool packs | Files with SHA-256 and a list of what is unchecked |
+
+### Preview, mark and hand off
+
+These steps also need a Spine runtime (you download it; it has its own license), Chrome or Edge, and FFmpeg. [How to get them](lab/tools/spine-preview/README.md)
+
+```sh
+npm install --prefix spine-runtime "@esotericsoftware/spine-webgl@~4.2.0"
+python scripts/t3lab.py run spine-preview/preview examples/lantern/lantern-v3.json --output review-v3 --runtime spine-runtime/node_modules/@esotericsoftware/spine-webgl/dist/iife/spine-webgl.js
+python scripts/t3lab.py run review-loop/loop page examples/lantern/lantern-v3.json --clip gust --loop --preview review-v3 --lang en
+```
+
+Open `review-v3/review.html`. Stop on a frame, drag a box around a part, write a note and download the list of changes, or press Approve to download `lantern-v3-approval.json`. Copy that file to the repository root, then:
+
+```sh
+python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3.json --clip gust --loop --approval lantern-v3-approval.json --images examples/lantern/images --preview review-v3 --output handoff-v3
+```
+
+![The review page in a browser with an orange box around the tassel](docs/assets/review-page.png)
+
+## Current limits
+
+- It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check.
+- The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.
+- Nothing here drives Spine, Photoshop, After Effects or Unity. Someone still has to play the clip in the game.
+
+## Install
+
+Two ways to install. Pick one, or the same skills appear twice. You can also skip installing and let the assistant read the skill files in this repository.
+
+### As plugins
+
+Works in Claude Code and Codex. Choose only the areas you need:
+
+| Plugin | Skills for |
+| --- | --- |
+| `game-art-spine` | Spine clips and rigs, planning and timing motion |
+| `game-art-2d` | Art style, sprites and atlases, Photoshop, handoff between apps, Git LFS |
+| `game-art-vfx` | Layered effects, After Effects |
+| `game-art-unity` | Animation, Spine runtime, particles and shaders, mobile textures, asset organization |
+
+Claude Code, in a terminal:
+
+```sh
+claude plugin marketplace add tuantt-lab/t3-game-art-lab
+claude plugin install game-art-spine@t3-game-art-lab
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add tuantt-lab/t3-game-art-lab
+codex plugin add game-art-spine@t3-game-art-lab
+```
+
+Each plugin carries its own copy of this repository (about 4 MB), so the checking tools come along; they need Python 3.11 or later. To update in Claude Code, run `claude plugin update game-art-spine@t3-game-art-lab`. To remove, run `claude plugin uninstall game-art-spine@t3-game-art-lab`.
+
+### With the installer
+
+Registers all 17 skills from your clone. Windows, for Codex and Claude Code:
+
+```powershell
+.\setup.ps1          # preview, writes nothing
+.\setup.ps1 -Apply   # install
+.\t3lab doctor       # verify
+```
+
+macOS, for Claude Code:
 
 ```sh
 ./setup.sh
@@ -111,41 +162,47 @@ macOS, cho Claude Code:
 ./t3lab.sh doctor
 ```
 
-Bộ cài thêm skill và một khối có đánh dấu vào file chỉ dẫn chung của trợ lý (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), giữ nguyên phần bạn đã viết. Mở phiên trợ lý mới để thấy skill. Muốn thử trong thư mục riêng, thêm `-TargetHome <thư-mục>` (Windows) hoặc `--home <thư-mục>` (macOS). Cập nhật, gỡ cài, Linux và lỗi thường gặp có trong [hướng dẫn cài đặt](docs/getting-started.md).
+The installer adds the skills and one marked block to the assistant's global instruction file (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), and keeps what you wrote there. To try the installer in a separate folder, add `-TargetHome <folder>` (Windows) or `--home <folder>` (macOS). Updating, uninstalling, Linux and common errors are covered in the [installation guide](docs/getting-started.md) (in Vietnamese).
 
-## Các skill khác
+### Then ask as usual
 
-Ngoài vòng soát, repo có 16 skill ngắn mà trợ lý tự nạp khi gặp đúng việc. [Danh mục đầy đủ](t3/README.md)
+Start a new assistant session to see the skills. The [`t3-review-loop`](t3/.agents/skills/t3-review-loop/SKILL.md) skill walks the assistant through the seven steps above:
 
-| Mảng | Nội dung |
+> Revise the `gust` clip in `lantern-v2.json` using `lantern-v2-marks.json`. Keep everything that is not marked.
+
+## Other skills
+
+The repository also has 16 short skills that the assistant loads when a task calls for them. [Full catalog](t3/README.md)
+
+| Area | Covers |
 | --- | --- |
-| Rig Spine | Chia mảnh, mesh, weight, draw order, dọn key, kiểm trước khi xuất. [Skill](t3/.agents/skills/t3-spine-rigging/SKILL.md) |
-| Hiệu ứng | Lớp lõi, viền, quầng, hạt, khói, xếp trước sau và nhịp từng lớp. [Skill](t3/.agents/skills/t3-vfx-layers/SKILL.md) |
-| Phong cách art | Làm art mới hợp với art có sẵn, kiểm ở cỡ hiển thị. [Skill](t3/.agents/skills/t3-art-direction/SKILL.md) |
-| Spine trong Unity | Chọn runtime và renderer, nhập skeleton, kiểm mix, event và skin. [Skill](t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) |
-| Unity | [Animation](t3/.agents/skills/t3-unity-animation/SKILL.md), [VFX và shader](t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md), [texture mobile](t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [sắp xếp asset](t3/.agents/skills/t3-unity-asset-organization/SKILL.md) |
-| Art 2D và Photoshop | Tách chữ, logo và mảnh, đặt tên layer, cắt sprite, kiểm màu và alpha, xuất theo lô. [Art 2D](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
-| After Effects | Expression, Render Queue, chuỗi PNG có alpha. [Cơ bản](t3/.agents/skills/t3-after-effects-basics/SKILL.md) · [Scripting](t3/.agents/skills/t3-after-effects-scripting/SKILL.md) |
-| Nền tảng và bàn giao | [Lập ý, timing và easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [bàn giao giữa ứng dụng](t3/.agents/skills/t3-cross-app-handoff/SKILL.md), [hỏi cách dùng](t3/.agents/skills/t3-help/SKILL.md) |
+| Spine rigs | Splitting parts, meshes, weights, draw order, key cleanup, checks before export. [Skill](t3/.agents/skills/t3-spine-rigging/SKILL.md) |
+| Effects | Core, edge, glow, particle and smoke layers, their depth and timing. [Skill](t3/.agents/skills/t3-vfx-layers/SKILL.md) |
+| Art style | Making new art fit the existing art, checked at display size. [Skill](t3/.agents/skills/t3-art-direction/SKILL.md) |
+| Spine in Unity | Choosing a runtime and renderer, importing skeletons, checking mixes, events and skins. [Skill](t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) |
+| Unity | [Animation](t3/.agents/skills/t3-unity-animation/SKILL.md), [VFX and shaders](t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md), [mobile textures](t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [asset organization](t3/.agents/skills/t3-unity-asset-organization/SKILL.md) |
+| 2D art and Photoshop | Splitting text, logos and parts, layer naming, sprite cropping, color and alpha checks, batch export. [2D art](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
+| After Effects | Expressions, Render Queue, PNG sequences with alpha. [Basics](t3/.agents/skills/t3-after-effects-basics/SKILL.md) · [Scripting](t3/.agents/skills/t3-after-effects-scripting/SKILL.md) |
+| Foundations and handoff | [Planning, timing and easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [cross-app handoff](t3/.agents/skills/t3-cross-app-handoff/SKILL.md), [help](t3/.agents/skills/t3-help/SKILL.md) |
 
-Công cụ Python đi kèm: [`rig-check`](lab/tools/rig-check/README.md) soát rig Spine, [`png-check`](lab/tools/png-check/README.md) soát chuỗi PNG và mảnh đã tách, [`motion-study`](lab/tools/motion-study/README.md) tóm tắt nhịp key của một clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) giúp soạn key Spine 4.2 bằng số, [`refs`](lab/refs/README.md) kiểm thư viện tham khảo bằng SHA-256.
+Other Python tools: [`rig-check`](lab/tools/rig-check/README.md) checks a Spine rig, [`png-check`](lab/tools/png-check/README.md) checks PNG sequences and separated parts, [`motion-study`](lab/tools/motion-study/README.md) summarizes the key rhythm of a clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) helps write Spine 4.2 keys as numbers, and [`refs`](lab/refs/README.md) verifies a reference library with SHA-256.
 
-Skill viết bằng tiếng Anh cho trợ lý đọc, tài liệu viết bằng tiếng Việt.
+Skills, this page and the [start page for AI assistants](docs/ai-start.md) are in English. The other documentation is in Vietnamese.
 
-## Tài liệu
+## Documentation
 
-- [Trang cho trợ lý AI đọc trước](docs/ai-start.md)
-- [Mục lục tài liệu](docs/README.md)
-- [Cài và cập nhật](docs/getting-started.md)
-- [Lộ trình](ROADMAP.md)
-- [Kiến trúc](docs/architecture.md)
-- [Tối ưu token cho agent](docs/token-efficiency.md)
-- [Nhật ký thay đổi](CHANGELOG.md)
+- [Start page for AI assistants](docs/ai-start.md)
+- [Documentation index](docs/README.md)
+- [Install and update](docs/getting-started.md)
+- [Roadmap](ROADMAP.md)
+- [Architecture](docs/architecture.md)
+- [Token efficiency for agents](docs/token-efficiency.md)
+- [Changelog](CHANGELOG.md)
 
-## Đóng góp
+## Contributing
 
-Rất hoan nghênh báo lỗi, đề xuất và pull request, bằng tiếng Việt hoặc tiếng Anh. Công cụ và test không cần Spine, Photoshop hay Unity. Xem [lộ trình](ROADMAP.md) để chọn việc, [hướng dẫn đóng góp](CONTRIBUTING.md), [quy tắc ứng xử](CODE_OF_CONDUCT.md) và [cách báo lỗi bảo mật](SECURITY.md).
+Bug reports, proposals and pull requests are welcome, in English or Vietnamese. The tools and tests need no Spine, Photoshop or Unity. Pick something from the [roadmap](ROADMAP.md), then see the [contribution guide](CONTRIBUTING.en.md), the [code of conduct](CODE_OF_CONDUCT.md) and [how to report a security problem](SECURITY.md).
 
-## Giấy phép
+## License
 
-[MIT](LICENSE). Spine, Photoshop, After Effects và Unity là sản phẩm của chủ sở hữu tương ứng, có giấy phép riêng và không đi kèm repo này.
+[MIT](LICENSE). Spine, Photoshop, After Effects and Unity belong to their respective owners, are licensed separately, and are not included in this repository.

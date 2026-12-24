@@ -6,7 +6,10 @@ import io
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -97,6 +100,52 @@ class Release(unittest.TestCase):
             self.assertEqual(latest[1] if latest else None, version, filename)
         lab = json.loads((root / "lab/config/lab-capabilities.json").read_text(encoding="utf-8"))
         self.assertEqual(lab["version"], version)
+
+
+class Plugins(unittest.TestCase):
+    ROOT = SCRIPTS.parent
+
+    def test_every_skill_is_in_one_plugin(self):
+        market = json.loads((self.ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        manifest = json.loads((self.ROOT / "t3/t3-manifest.json").read_text(encoding="utf-8"))
+        listed = [path for plugin in market["plugins"] for path in plugin["skills"]]
+        for path in listed:
+            self.assertTrue((self.ROOT / path / "SKILL.md").is_file(), path)
+        # t3-help explains the installer, so the plugins leave it out.
+        self.assertEqual(sorted(path.rsplit("/", 1)[1] for path in listed),
+                         sorted(set(manifest["skills"]) - {"t3-help"}))
+        for page in ("README.md", "README.vi.md", "docs/ai-start.md", "docs/ai-start.vi.md"):
+            text = (self.ROOT / page).read_text(encoding="utf-8")
+            for plugin in market["plugins"]:
+                self.assertIn(f"`{plugin['name']}`", text, page)
+
+    @unittest.skipUnless(shutil.which("sh"), "needs a POSIX shell")
+    def test_plugin_command_runs_from_another_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            done = subprocess.run([shutil.which("sh"), (self.ROOT / "bin/t3lab").as_posix(), "list", "rig-check"],
+                                  cwd=folder, env=dict(lab_env.environment(), T3LAB_PYTHON=sys.executable),
+                                  capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("lab/rig-check/rig", done.stdout)
+
+
+class Translations(unittest.TestCase):
+    """The English and Vietnamese pages must offer the same commands and skills."""
+
+    def parts(self, name: str) -> tuple[list[str], list[str]]:
+        text = (SCRIPTS.parent / name).read_text(encoding="utf-8")
+        commands = re.findall(r"(?:claude|codex) plugin [a-z][^`\n]*|(?:review-loop|rig-check|png-check)/\w+ examples[^`\n]*", text)
+        return sorted(set(commands)), sorted(set(re.findall(r"skills/(t3-[a-z0-9-]+)/SKILL\.md", text)))
+
+    def test_pages_match(self):
+        english, vietnamese = self.parts("docs/ai-start.md"), self.parts("docs/ai-start.vi.md")
+        self.assertEqual(english, vietnamese)
+        self.assertEqual(len(english[1]), 17)
+        english, vietnamese = self.parts("README.md"), self.parts("README.vi.md")
+        self.assertEqual(english[1], vietnamese[1])
+        install = [[line for line in page[0] if " plugin " in line] for page in (english, vietnamese)]
+        self.assertEqual(*install)
+        self.assertGreaterEqual(len(install[0]), 4)
 
 
 if __name__ == "__main__":

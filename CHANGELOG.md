@@ -4,6 +4,8 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 
 ## Chưa phát hành
 
+- Cài được dạng plugin trong Claude Code và Codex, chọn riêng từng mảng: Spine, art 2D, hiệu ứng, Unity. Bộ cài cũ vẫn dùng như trước.
+- README và trang cho trợ lý AI mặc định là tiếng Anh. Bản tiếng Việt ở [README.vi.md](README.vi.md) và [docs/ai-start.vi.md](docs/ai-start.vi.md). Thêm `llms.txt` trỏ tới trang cho trợ lý.
 - Thêm [trang cho trợ lý AI đọc trước](docs/ai-start.md): việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
 - Thêm ba skill: chia rig và dọn key Spine, làm art hợp với game, dựng hiệu ứng theo lớp. Mở rộng skill animation, Photoshop và vòng soát.
 - Thêm `rig-check` để soát rig Spine và `png-check` để soát chuỗi frame hiệu ứng, mảnh ảnh đã tách. Thêm mẫu quầng sáng để chạy thử.

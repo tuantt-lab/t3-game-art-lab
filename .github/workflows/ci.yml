@@ -26,8 +26,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install ruff==0.17.8
-      # Syntax errors, undefined names and broken comparisons only; no style rules.
-      - run: ruff check --isolated --target-version py311 --select E9,F63,F7,F82 --output-format github .
+      # Syntax errors, undefined names, broken comparisons and unused imports; no style rules.
+      - run: ruff check --isolated --target-version py311 --select E9,F63,F7,F82,F401 --output-format github .
 
   test:
     name: Tests (${{ matrix.os }})

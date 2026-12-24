@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 1_000_000
+MAX_DEMO_BYTES = 3_000_000  # animated README demos: docs/assets/*.webp
 ART = {".psd", ".psb", ".spine", ".skel", ".aep", ".blend", ".fbx", ".ai", ".mp4", ".mov", ".zip", ".7z", ".rar",
        ".unitypackage", ".ttf", ".otf"}
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tga", ".tif", ".tiff", ".exr", ".psb"}
@@ -44,8 +45,9 @@ def inspect(name: str, data: bytes) -> tuple[list[str], list[str]]:
         errors.append("image outside docs/assets/ or the lantern sample (see lab/refs for reference catalogs)")
     if PRIVATE_FILE.search(name):
         errors.append("private configuration file")
-    if len(data) > MAX_BYTES:
-        errors.append(f"larger than {MAX_BYTES:,} bytes ({len(data):,})")
+    limit = MAX_DEMO_BYTES if name.startswith("docs/assets/") and name.endswith(".webp") else MAX_BYTES
+    if len(data) > limit:
+        errors.append(f"larger than {limit:,} bytes ({len(data):,})")
     if b"\0" in data[:8000]:
         return errors, notes
     for number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):

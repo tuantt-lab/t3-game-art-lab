@@ -59,6 +59,8 @@ Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng 
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
 | Unity | Hướng dẫn thiết lập và kiểm, script chỉ đọc cho particle | Chạy game, đo hiệu năng thay người dùng |
 
+- Rig có IK hoặc constraint khác: `rig-check` vẫn soát đủ ảnh, xương, weight và key. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
+- Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
 - Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.
 - Các mẫu chạy thử nhỏ và do repo tự tạo: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật.
 - CI chạy test trên Windows, macOS và Linux. Bộ cài có cho Windows và macOS. Xem trước clip mới chạy thử trên Windows.

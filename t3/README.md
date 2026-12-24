@@ -7,8 +7,11 @@ T3 cung cấp các skill hỗ trợ art, animation, VFX và công việc kỹ th
 | Skill | Dùng khi |
 | --- | --- |
 | [`t3-help`](.agents/skills/t3-help/SKILL.md) | Tìm hướng dẫn cài đặt và sử dụng |
-| [`t3-review-loop`](.agents/skills/t3-review-loop/SKILL.md) | Làm hoặc sửa clip Spine theo vòng: soát bằng số, xem 1×, đánh dấu đúng khung, chỉ sửa chỗ đó, bàn giao |
-| [`t3-animation-fundamentals`](.agents/skills/t3-animation-fundamentals/SKILL.md) | Chọn timing, spacing và pose chính cho animation và hiệu ứng. Tra [easing và thời lượng cho UI game](.agents/skills/t3-animation-fundamentals/references/ui-motion-easing.md). |
+| [`t3-review-loop`](.agents/skills/t3-review-loop/SKILL.md) | Làm hoặc sửa clip Spine theo vòng: soát bằng số, xem 1×, gắn ghi chú với đúng bản và khung, chỉ sửa chỗ đó, bàn giao |
+| [`t3-animation-fundamentals`](.agents/skills/t3-animation-fundamentals/SKILL.md) | Lập ý chuyển động, chọn timing, spacing và pose chính, tìm chỗ làm clip yếu. Tra [easing và thời lượng cho UI game](.agents/skills/t3-animation-fundamentals/references/ui-motion-easing.md). |
+| [`t3-spine-rigging`](.agents/skills/t3-spine-rigging/SKILL.md) | Chia mảnh, đặt xương, dựng mesh và weight, sắp draw order, dọn key và kiểm trước khi xuất Spine 4.2 |
+| [`t3-art-direction`](.agents/skills/t3-art-direction/SKILL.md) | Vẽ thêm hoặc sửa art cho hợp với art có sẵn của game, kiểm ở đúng cỡ hiển thị |
+| [`t3-vfx-layers`](.agents/skills/t3-vfx-layers/SKILL.md) | Dựng hiệu ứng theo lớp lõi, viền, quầng, hạt, khói. Xếp trước sau, tìm chỗ chớp hoặc bị cắt |
 | [`t3-unity-animation`](.agents/skills/t3-unity-animation/SKILL.md) | Thiết lập Animator, Blend Tree, Timeline và Animation Events, kiểm tween UI và đo hiệu năng animation trên mobile |
 | [`t3-spine-unity-runtime`](.agents/skills/t3-spine-unity-runtime/SKILL.md) | Cài và nhập spine-unity, chọn renderer và kiểm mix, track, event, skin |
 | [`t3-after-effects-basics`](.agents/skills/t3-after-effects-basics/SKILL.md) | Dùng expression phổ biến, Render Queue và xuất chuỗi PNG có alpha |
@@ -18,7 +21,7 @@ T3 cung cấp các skill hỗ trợ art, animation, VFX và công việc kỹ th
 | [`t3-unity-asset-organization`](.agents/skills/t3-unity-asset-organization/SKILL.md) | Tổ chức asset Unity và giữ GUID khi di chuyển |
 | [`t3-unity-vfx-shaders`](.agents/skills/t3-unity-vfx-shaders/SKILL.md) | Thiết lập, kiểm và tối ưu particle, vật liệu và shader Unity |
 | [`t3-2d-art-prep`](.agents/skills/t3-2d-art-prep/SKILL.md) | Đặt tên layer, cắt sprite, đóng atlas và kiểm không gian màu, alpha |
-| [`t3-photoshop-assets`](.agents/skills/t3-photoshop-assets/SKILL.md) | Xuất layer bằng Generator hoặc Export As và chạy Actions theo lô |
+| [`t3-photoshop-assets`](.agents/skills/t3-photoshop-assets/SKILL.md) | Tách chữ, logo và mảnh từ art có sẵn, xuất layer bằng Generator hoặc Export As, chạy Actions theo lô |
 | [`t3-cross-app-handoff`](.agents/skills/t3-cross-app-handoff/SKILL.md) | Chuyển asset giữa các ứng dụng |
 
 ## Cài và cập nhật

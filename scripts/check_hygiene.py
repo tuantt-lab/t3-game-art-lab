@@ -17,8 +17,8 @@ MAX_DEMO_BYTES = 3_000_000  # animated README demos: docs/assets/*.webp
 ART = {".psd", ".psb", ".spine", ".skel", ".aep", ".blend", ".fbx", ".ai", ".mp4", ".mov", ".zip", ".7z", ".rar",
        ".unitypackage", ".ttf", ".otf"}
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tga", ".tif", ".tiff", ".exr", ".psb"}
-# Small illustrations for the documentation, and the art of the runnable sample.
-IMAGE_HOMES = ("docs/assets/", "examples/lantern/images/")
+# Small illustrations for the documentation, and the art of the runnable samples.
+IMAGE_HOMES = ("docs/assets/", "examples/lantern/images/", "examples/glow-sequence/")
 LOCAL_DATA = re.compile(r"^lab/(library|work|outputs|dist)/")
 PRIVATE_FILE = re.compile(r"(^|/)(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|settings\.local\.json)$")
 SECRET = re.compile(
@@ -42,7 +42,7 @@ def inspect(name: str, data: bytes) -> tuple[list[str], list[str]]:
     if Path(name).suffix.lower() in ART:
         errors.append("art, font or archive file")
     elif Path(name).suffix.lower() in IMAGES and not name.startswith(IMAGE_HOMES):
-        errors.append("image outside docs/assets/ or the lantern sample (see lab/refs for reference catalogs)")
+        errors.append("image outside docs/assets/ or the samples in examples/ (see lab/refs for reference catalogs)")
     if PRIVATE_FILE.search(name):
         errors.append("private configuration file")
     limit = MAX_DEMO_BYTES if name.startswith("docs/assets/") and name.endswith(".webp") else MAX_BYTES

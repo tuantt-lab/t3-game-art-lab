@@ -2,6 +2,8 @@
 
 **[Mẫu đèn lồng](lantern/README.md)** chạy trọn vòng soát, đánh dấu, sửa và bàn giao một clip Spine.
 
+**[Mẫu chuỗi frame](glow-sequence/README.md)** cho thấy cách tìm frame thiếu, chớp sáng và hiệu ứng bị cắt mép.
+
 Hai ví dụ ngắn dưới đây dùng Python 3.11 trở lên và chạy từ thư mục gốc repo. Dữ liệu Spine là mẫu tổng hợp chỉ chứa xương và key số.
 
 ## Đọc một timeline Spine

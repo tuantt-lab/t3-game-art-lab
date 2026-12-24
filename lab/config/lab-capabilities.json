@@ -15,6 +15,21 @@
       ],
       "scope": "Check, preview, mark, compare and hand off a Spine 4.2 clip. Preview needs a Spine runtime, a browser and FFmpeg."
     },
+    "rig": {
+      "workflow": "tools/rig-check/README.md",
+      "entrypoints": [
+        "tools/rig-check/rig.py"
+      ],
+      "scope": "Check images, attachments, bones, weights and keys of a Spine 4.2 JSON export."
+    },
+    "images": {
+      "workflow": "tools/png-check/README.md",
+      "entrypoints": [
+        "tools/png-check/sequence.py",
+        "tools/png-check/cutout.py"
+      ],
+      "scope": "Check PNG frame sequences and separated layers."
+    },
     "animation": {
       "workflow": "workflows/adaptive-animation/README.md",
       "entrypoints": [

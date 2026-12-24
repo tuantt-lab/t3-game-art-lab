@@ -16,7 +16,7 @@ The included Python collector generates a Unity Editor method body. The method r
    python <skill>/scripts/audit-vfx.py collect-code --scope Assets/Effects --out <reports>/collect-vfx.cs
    ```
 
-2. Run the generated method body in the target Editor and save the returned inventory JSON to `<reports>/vfx-inventory.json`.
+2. Run the generated method body in the target Editor, through a Unity MCP tool that executes C#, and save the returned inventory JSON to `<reports>/vfx-inventory.json`.
 3. Analyze the inventory.
 
    ```text

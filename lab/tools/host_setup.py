@@ -27,7 +27,8 @@ RECEIPT = Path(".animation-vfx-lab/host-install/receipt.json")
 HOSTS = {"codex": ".agents/skills", "claude": ".claude/skills"}
 T3_SKILLS = (
     "t3-help", "t3-review-loop",
-    "t3-animation-fundamentals", "t3-unity-animation", "t3-spine-unity-runtime",
+    "t3-animation-fundamentals", "t3-spine-rigging", "t3-art-direction", "t3-vfx-layers",
+    "t3-unity-animation", "t3-spine-unity-runtime",
     "t3-after-effects-basics", "t3-after-effects-scripting", "t3-git-lfs-assets",
     "t3-unity-mobile-textures", "t3-unity-asset-organization",
     "t3-unity-vfx-shaders", "t3-2d-art-prep", "t3-photoshop-assets",

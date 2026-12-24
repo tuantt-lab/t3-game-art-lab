@@ -14,6 +14,8 @@ import pose
 VISIBLE = 0.02
 POP_SHARE = 0.05   # of the part's own diagonal, moved in one frame
 POP_RATIO = 3.0    # against the frames around it
+FLASH_SHARE = 0.3  # of full light, gained or lost in one frame
+QUICK = 4          # frames in which an effect may appear from nothing or vanish
 SEAM_SHARE = 0.01
 SHORT_ORDER = 2    # frames
 
@@ -146,6 +148,53 @@ def pops(rig, frames):
             for run, slots in sorted(hits.items())]
 
 
+def brightness(entry):
+    red, green, blue, alpha = entry["color"]
+    return (0.2126 * red + 0.7152 * green + 0.0722 * blue) * alpha if entry["points"] else 0.0
+
+
+def ramp(values, step, floor):
+    """True when step `step` belongs to a quick rise from nothing or a quick fall to nothing."""
+    rising = values[step + 1] > values[step]
+    at, move = (step, -1) if rising else (step + 1, 1)
+    for _ in range(QUICK):
+        if values[at] < floor:
+            return True
+        if not 0 <= at + move < len(values) or values[at + move] >= values[at]:
+            return False
+        at += move
+    return values[at] < floor
+
+
+def dropout(values, step, floor, share):
+    """True when step `step` leads into or out of a single dark frame between two bright ones."""
+    at = step + 1 if values[step + 1] < values[step] else step
+    return 0 < at < len(values) - 1 and values[at] < floor and min(values[at - 1], values[at + 1]) >= share
+
+
+def flashes(rig, frames, body, overrides):
+    """Effects that brighten or dim in one frame while they are already on screen."""
+    roles = layers.classify(rig, body, overrides)
+    hits: dict[tuple, list] = {}
+    for slot in rig.slots:
+        name = slot["name"]
+        if roles[name] not in ("back", "surface", "particle") and slot.get("blend") not in ("additive", "screen"):
+            continue
+        light = [brightness(frame[name]) for frame in frames]
+        steps = [abs(b - a) for a, b in zip(light, light[1:])]
+        found = set()
+        for i, step in enumerate(steps):
+            if step < FLASH_SHARE or (ramp(light, i, VISIBLE) and not dropout(light, i, VISIBLE, FLASH_SHARE)):
+                continue
+            near = [steps[j] for j in range(max(0, i - 4), min(len(steps), i + 5)) if abs(j - i) > 1]
+            if near and step > POP_RATIO * median(near):
+                found.add(i + 1)
+        for run in runs(found):
+            hits.setdefault(run, []).append(name)
+    return [finding("warn", "flash", slots, run, "brightness jumps in one frame while the effect is already visible")
+            for run, slots in sorted(hits.items())]
+
+
 def seam(rig, frames):
     out, last = [], len(frames) - 1
     if last < 2:
@@ -174,6 +223,7 @@ def seam(rig, frames):
 def run(rig, clip, *, fps=30, loop=False, body=(), overrides=(), frames=None) -> list[dict]:
     frames = rig.frames(clip, fps) if frames is None else frames
     out = mesh_structure(rig) + mesh_folds(rig, frames) + draw_order(rig, clip, frames, body, overrides) + pops(rig, frames)
+    out += flashes(rig, frames, body, overrides)
     if loop:
         out += seam(rig, frames)
     return sorted(out, key=lambda item: ({"error": 0, "warn": 1}[item["level"]], item["frames"], item["kind"]))

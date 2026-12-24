@@ -18,7 +18,7 @@ For a controlled trigger, turn off `Play On Awake` and call `ParticleSystem.Play
 
 ## Material and sorting
 
-1. Create a material that uses URP's `Particles/Unlit` shader under `Universal Render Pipeline`. Choose `Transparent` and `Alpha` blending for a textured puff. Assign the texture to `Base Map` and put the material in the Particle System's Renderer module. Compare the color and opacity on a bright and a dark surface.
+1. Create a material that uses URP's `Particles/Unlit` shader under `Universal Render Pipeline`. Choose `Transparent` with `Alpha` blending for a textured puff or smoke, or `Additive` for light such as a glow, core or sparks. Assign the texture to `Base Map` and put the material in the Particle System's Renderer module. Compare the color and opacity on a bright and a dark surface.
 2. For overlap with other scene objects, check the Renderer module's Sorting Layer and Order in Layer along with the camera's transparency sorting. `Sort Mode` orders particles within a system. `Sorting Fudge` biases sorting of the entire system relative to other transparent objects.
 3. Move the emitter across a neighboring sprite with the production camera settings. If sorting appears wrong, check the layer, order, and depth relationship in Frame Debugger. If the effect shows pink, check shader compatibility with the active render pipeline and any compile errors.
 

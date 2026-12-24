@@ -16,6 +16,7 @@ INHERIT = {"normal", "onlyTranslation"}
 BONE = {"rotate": (("value", 0.0),), "translate": (("x", 0.0), ("y", 0.0)), "scale": (("x", 1.0), ("y", 1.0)),
         "shear": (("x", 0.0), ("y", 0.0)), "translatex": (("value", 0.0),), "translatey": (("value", 0.0),),
         "scalex": (("value", 1.0),), "scaley": (("value", 1.0),), "shearx": (("value", 0.0),), "sheary": (("value", 0.0),)}
+SLOT = {"attachment", "rgba", "rgb", "alpha"}
 SETUP = {"rotation": 0.0, "x": 0.0, "y": 0.0, "scaleX": 1.0, "scaleY": 1.0, "shearX": 0.0, "shearY": 0.0}
 TARGET = {"rotate": ("rotation",), "translate": ("x", "y"), "scale": ("scaleX", "scaleY"), "shear": ("shearX", "shearY"),
           "translatex": ("x",), "translatey": ("y",), "scalex": ("scaleX",), "scaley": ("scaleY",),
@@ -113,7 +114,8 @@ def triangles(attachment):
 
 def influences(attachment):
     """Per vertex: [(bone index or None, x, y, weight)]. None means the slot's own bone."""
-    values, count = attachment.get("vertices") or [], len(attachment.get("uvs") or []) // 2
+    values = attachment.get("vertices") or []
+    count = int(attachment.get("vertexCount", len(attachment.get("uvs") or []) // 2))
     if len(values) == count * 2:
         return [[(None, values[i], values[i + 1], 1.0)] for i in range(0, len(values), 2)]
     out, cursor = [], 0
@@ -125,7 +127,7 @@ def influences(attachment):
         out.append([(int(chunk[i]), chunk[i + 1], chunk[i + 2], chunk[i + 3]) for i in range(0, len(chunk), 4)])
         cursor += 1 + size * 4
     if len(out) != count:
-        raise RigError(f"mesh has {count} UVs but {len(out)} vertices")
+        raise RigError(f"mesh should have {count} vertices but has {len(out)}")
     return out
 
 
@@ -138,6 +140,12 @@ class Rig:
         self.slot_index = {slot["name"]: i for i, slot in enumerate(self.slots)}
         self.clips = data.get("animations") or {}
         self.skin = skin
+        self._links()
+        skins = {entry.get("name"): entry.get("attachments") for entry in data.get("skins") or []}
+        if skin and skin not in skins:
+            raise RigError(f"no skin {skin!r}; available: {', '.join(map(str, skins)) or 'none'}")
+        self.other_skins = [name for name, items in skins.items() if items and name not in ("default", skin)]
+        self.own = {(slot, name) for slot, items in (skins.get(skin) or {}).items() for name in items} if skin else set()
         self.attachments: dict[str, dict] = {}
         for entry in data.get("skins") or []:
             if entry.get("name") in ("default", skin):
@@ -145,7 +153,26 @@ class Rig:
                     self.attachments.setdefault(slot, {}).update(items)
         self.parsed = {(slot, name): influences(item) for slot, items in self.attachments.items()
                        for name, item in items.items() if item.get("type") == "mesh"}
+        for (slot, name), vertices in self.parsed.items():
+            if any(bone is not None and not 0 <= bone < len(self.bones) for vertex in vertices for bone, *_ in vertex):
+                raise RigError(f"{slot}/{name}: a weight names a bone that does not exist")
         self.limits = self._limits()
+
+    def _links(self):
+        """Names that point nowhere, which happens when a JSON file is edited outside Spine."""
+        for number, bone in enumerate(self.bones):
+            if self.bone_index.get(bone.get("parent"), -1) >= number or ("parent" in bone and bone["parent"] not in self.bone_index):
+                raise RigError(f"bone {bone['name']}: its parent {bone['parent']!r} is missing or comes later")
+        for slot in self.slots:
+            if slot.get("bone") not in self.bone_index:
+                raise RigError(f"slot {slot['name']}: no bone {slot.get('bone')!r}")
+        for kind in ("ik", "transform", "path", "physics"):
+            for item in self.data.get(kind) or []:
+                targets = self.slot_index if kind == "path" else self.bone_index
+                lost = [name for name in [*(item.get("bones") or []), *([item["bone"]] if "bone" in item else [])]
+                        if name not in self.bone_index] + [name for name in [item.get("target")] if name and name not in targets]
+                if lost:
+                    raise RigError(f"{kind} constraint {item.get('name')}: {', '.join(map(str, lost))} does not exist")
 
     def _limits(self):
         found = [f"{kind} constraint" for kind in ("ik", "transform", "path", "physics") if self.data.get(kind)]
@@ -155,6 +182,10 @@ class Rig:
                          if item.get("type", "region") not in ("region", "mesh", "clipping", "point", "boundingbox")})
         found += sorted({f"{name} timeline" for clip in self.clips.values() for lines in (clip.get("bones") or {}).values()
                          for name in lines if name not in BONE})
+        found += sorted({f"{name} timeline" for clip in self.clips.values() for lines in (clip.get("slots") or {}).values()
+                         for name in lines if name not in SLOT})
+        found += sorted({f"{name} timeline" for clip in self.clips.values() for slots in (clip.get("attachments") or {}).values()
+                         for items in slots.values() for lines in items.values() for name in lines if name != "deform"})
         return found
 
     def clip(self, name):
@@ -205,11 +236,9 @@ class Rig:
         return draw_order(len(self.slots), key.get("offsets") if key else None, self.slot_index)
 
     def _deform(self, clip, slot, name, time):
-        for skin in ("default", self.skin):
-            keys = (((clip.get("attachments") or {}).get(skin) or {}).get(slot) or {}).get(name, {}).get("deform")
-            if keys:
-                break
-        else:
+        skin = self.skin if (slot, name) in self.own else "default"
+        keys = (((clip.get("attachments") or {}).get(skin) or {}).get(slot) or {}).get(name, {}).get("deform")
+        if not keys:
             return None
         index = bisect_right([float(key.get("time", 0)) for key in keys], time) - 1
         if index < 0:

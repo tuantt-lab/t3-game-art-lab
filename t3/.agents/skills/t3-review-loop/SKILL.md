@@ -26,8 +26,8 @@ t3lab run review-loop/loop check FILE.json --clip CLIP --loop
 ```
 
 - `error` (mesh fold, weight sum, loop seam): fix it.
-- `warn` (effect over the body, pop, order flicker, loop speed): look at the frame. Fix it, or keep it and say why. A fast accent can be a correct `pop`.
-- `NOT CHECKED`: the file uses features the sampler does not evaluate. Tell the person.
+- `warn` (effect over the body, pop, flash, order flicker, loop speed): look at the frame. Fix it, or keep it and say why. A fast accent can be a correct `pop`.
+- `NOT CHECKED`: the file uses features the sampler does not evaluate, or has other skins. Run the check again with `--skin NAME` for each skin the clip uses, and tell the person what is left.
 
 Done when no error is left and every warning has a reason.
 
@@ -48,7 +48,7 @@ t3lab run review-loop/loop brief FILE.json FILE-marks.json
 
 Read the note next to the frame, then use [notes to edits](references/notes-to-edits.md) to find the cause. Edit the listed bones inside the listed frames and save a new file. A bone that also moves an unmarked part stays as it is. When the note cannot be met inside the marks, stop and ask for a wider mark.
 
-If a note came as text without marks, name the version, frames and part you understood, and wait for a yes when any of the three is a guess.
+A note belongs to the version the person watched. If it came as text without marks, find that file first, then answer in one line with the version, clip, frames and part you understood, what will change and what stays. Wait for a yes when any of these is a guess. A frame number read from a video counts at the video's frame rate, so convert it when the clip uses another one.
 
 ## 6. Prove the rest did not move
 
@@ -56,7 +56,7 @@ If a note came as text without marks, name the version, frames and part you unde
 t3lab run review-loop/loop compare OLD.json NEW.json OLD-marks.json
 ```
 
-`OUTSIDE` means an unmarked part or frame changed: undo that. `MISSED` means a mark had no effect. Repeat steps 3 and 4 on the new file. After three rounds on the same note, stop tuning and ask what the person sees.
+`OUTSIDE` means an unmarked part or frame changed: undo that. `MISSED` means a mark had no effect. Repeat steps 3 and 4 on the new file. When two edits have missed the same note, stop adjusting that spot: the cause is probably elsewhere, such as the pose, the mesh or the idea of the move. Say what you tried, ask what the person sees, and propose to rebuild that part from its key poses.
 
 ## 7. Hand off
 

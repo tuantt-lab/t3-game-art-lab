@@ -12,4 +12,4 @@ Identify the Unity version, render pipeline, target hardware, and representative
 - Reuse compatible materials and evaluate atlasing when texture switches matter. Preserve the UV layout for flipbooks, trails, and custom shaders.
 - Verify the result with the same scene, camera, and playback conditions. Record the platform and measurements. Check performance in a target build when available.
 
-Use the [URP Particle System example](references/particle-system-basics.md) to set up modules, materials, and sorting. See [material and atlas optimization](references/optimization.md) for compatibility checks, the profiling checklist, and the bundled read-only asset collector. Use `t3-animation-fundamentals` when the issue is cue timing or motion readability.
+Use the [URP Particle System example](references/particle-system-basics.md) to set up modules, materials, and sorting. See [material and atlas optimization](references/optimization.md) for compatibility checks, the profiling checklist, and the bundled read-only asset collector. Use `t3-vfx-layers` when the effect itself is weak, muddy or badly layered, and `t3-animation-fundamentals` for timing and readable motion.

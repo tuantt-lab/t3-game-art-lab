@@ -1,11 +1,11 @@
 ---
 name: t3-animation-fundamentals
-description: Set timing, spacing, and readable key poses for game animation and visual effects. Choose easing and durations for game UI motion.
+description: Plan and time game animation - the idea of a clip, its beats and key poses, timing, spacing, easing and durations for UI motion - and find why a motion looks weak, mechanical or weightless.
 ---
 
 # Animation and VFX fundamentals
 
-Identify the action the player needs to read and mark fixed moments such as input response, contact, a state change, or the end of a loop. Keep gameplay events aligned while editing visual keys.
+Identify the action the player needs to read and mark fixed moments such as input response, contact, a state change, or the end of a loop. Keep gameplay events aligned while editing visual keys. For a new clip, or one that works but looks weak, start with the [motion plan](references/motion-plan.md).
 
 ## Timing and spacing
 
@@ -17,7 +17,7 @@ For game UI transitions, use the [easing and duration reference](references/ui-m
 
 ## Visual effects
 
-Tie the first readable cue to the event, establish where the effect draws attention, and clear the effect before it obscures another cue. Check the effect against representative backgrounds and in a scene with typical overlapping effects.
+Tie the first readable cue to the event, establish where the effect draws attention, and clear the effect before it obscures another cue. Check the effect against representative backgrounds and in a scene with typical overlapping effects. To plan or repair the layers of an effect, use `t3-vfx-layers`.
 
 ## Playback checks
 

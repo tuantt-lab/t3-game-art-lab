@@ -1,0 +1,34 @@
+# Soát rig Spine trước khi bàn giao
+
+Đọc file JSON của Spine 4.2 và thư mục ảnh, rồi báo chỗ sẽ hỏng khi nhập vào game hoặc làm artist khó sửa. Chỉ dùng thư viện chuẩn Python, không cần Spine Editor và không sửa file.
+
+```sh
+python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
+```
+
+```text
+9 bones, 5 slots, 1 skin(s), 1 mesh(es) with 45 vertices, 1 weighted (up to 2 bones per vertex)
+clip gust: 96 frames, 61 keys
+rig: 0 error(s), 0 warning(s)
+```
+
+| Mã | Mức | Nghĩa |
+| --- | --- | --- |
+| `image-missing`, `image-case` | error | Thiếu file ảnh, hoặc tên khác chữ hoa chữ thường |
+| `attachment-missing` | error | Slot hoặc key gọi một attachment không skin nào có |
+| `mesh-weight-sum` | error | Tổng weight của đỉnh khác 1 |
+| `mesh-unused-vertex` | warn | Đỉnh không thuộc tam giác nào |
+| `image-unused` | warn | Ảnh trong thư mục mà rig không dùng |
+| `bone-idle` | warn | Xương không kéo ảnh, weight hay constraint nào. Giữ lại nếu code game cần |
+| `key-off-grid` | warn | Key nằm giữa hai frame. Đặt `--fps` đúng với timeline của artist |
+| `key-flat` | warn | Key ở giữa đoạn giữ nguyên giá trị, xóa đi hình không đổi |
+
+Mã thoát: 0 là sạch, 1 là có điểm cần xem, 2 là không đọc được.
+
+Lệnh không phát clip. Dùng [`review-loop/loop check`](../review-loop/README.md) để tìm lưới gấp, điểm lặp hở và frame nhảy. Sau khi dọn key, dùng `compare` không kèm file dấu để kiểm hình không đổi.
+
+Lệnh không đọc `.spine`, `.skel` hay atlas. Thiếu `--images` thì lệnh in `NOT CHECKED: image files`.
+
+```sh
+python scripts/run_tests.py lab --filter rig-check
+```

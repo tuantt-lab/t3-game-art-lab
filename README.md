@@ -12,6 +12,20 @@
 
 *Mẫu có sẵn trong repo, chạy đúng tốc độ. Bản 1 có bốn lỗi cố ý, bản 2 đã sạch lỗi và có một chỗ được đánh dấu, bản 3 chỉ đổi tua đèn.*
 
+## Dành cho ai
+
+Artist, animator và người làm VFX game 2D dùng Spine, Photoshop, After Effects hoặc Unity cùng một trợ lý AI như Codex hay Claude Code. Bạn không cần biết lập trình: trợ lý đọc hướng dẫn, chạy lệnh, còn bạn xem hình và quyết định.
+
+| Việc hằng ngày | Đưa cho trợ lý | Nhận lại |
+| --- | --- | --- |
+| Sửa clip theo góp ý mà không động phần đã duyệt | File JSON xuất từ Spine và ghi chú | Bản mới, kèm kết quả so từng frame với bản cũ |
+| Soát rig trước khi giao | File JSON và thư mục ảnh | Danh sách ảnh thiếu, xương thừa, weight sai, key lệch frame |
+| Soát hiệu ứng render từ After Effects | Thư mục chuỗi PNG | Frame thiếu, chỗ chớp sáng, chỗ bị cắt mép, điểm lặp hở |
+| Kiểm mảnh vừa tách trong Photoshop | Các file PNG đã tách | Trang xem mép ảnh trên ba màu nền và chỗ nghi còn sót nền |
+| Vẽ thêm art, dựng hiệu ứng, lập ý clip mới | Ảnh trong game và yêu cầu | Trợ lý làm theo các bước có sẵn, bạn duyệt |
+
+**Nhờ trợ lý xem repo này:** gửi link repo và bảo trợ lý đọc [docs/ai-start.md](docs/ai-start.md) trước. Trang đó ghi việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
+
 ## Vì sao có vòng này
 
 Nhờ trợ lý sửa "tua đèn cứng quá", bạn thường nhận lại một clip mà vài chỗ đã duyệt cũng đổi theo. Vòng này giữ ba điều:
@@ -61,6 +75,27 @@ CHANGED  tassel: frames 35-95 (marked)
 compare: only the marked parts and frames changed
 ```
 
+Soát rig và soát một chuỗi frame hiệu ứng có ba lỗi cố ý:
+
+```sh
+python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
+python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --fps 24 --loop
+```
+
+```text
+9 bones, 5 slots, 1 skin(s), 1 mesh(es) with 45 vertices, 1 weighted (up to 2 bones per vertex)
+clip gust: 96 frames, 61 keys
+rig: 0 error(s), 0 warning(s)
+```
+
+```text
+15 frames, 96x96, 0.62s at 24 fps; the effect uses 80x67 (58% of the canvas)
+ERROR frame-missing   no file for frame 5
+WARN  canvas-edge     glow_0013.png, glow_0014.png: the effect touches the right edge and may be cut off
+WARN  light-jump      glow_0011.png: brightness is 823 for one frame, about 513 on both sides
+sequence: 1 error(s), 2 warning(s)
+```
+
 Trên macOS và Linux, dùng `python3` nếu máy không có lệnh `python`.
 
 **[Chạy trọn vòng trên mẫu đèn lồng](examples/lantern/README.md)**, gồm video và trang đánh dấu. Hai bước đó cần thêm Spine Runtime (bạn tự tải, có giấy phép riêng), Chrome hoặc Edge, và FFmpeg.
@@ -70,7 +105,7 @@ Trên macOS và Linux, dùng `python3` nếu máy không có lệnh `python`.
 ## Giới hạn hiện tại
 
 - Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm.
-- Máy soát không chấm chuyển động đẹp hay xấu.
+- Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.
 - Công cụ không điều khiển Spine, Photoshop, After Effects hay Unity. Clip trong game vẫn cần người mở kiểm.
 
 ## Dùng với Codex hoặc Claude Code
@@ -99,25 +134,28 @@ Mở phiên trợ lý mới để thấy skill. Muốn thử trong thư mục ri
 
 ## Các skill khác
 
-Ngoài vòng soát, repo có 13 skill ngắn mà trợ lý tự nạp khi gặp đúng việc. [Danh mục đầy đủ](t3/README.md)
+Ngoài vòng soát, repo có 16 skill ngắn mà trợ lý tự nạp khi gặp đúng việc. [Danh mục đầy đủ](t3/README.md)
 
 | Mảng | Nội dung |
 | --- | --- |
+| Rig Spine | Chia mảnh, mesh, weight, draw order, dọn key, kiểm trước khi xuất. [Skill](t3/.agents/skills/t3-spine-rigging/SKILL.md) |
+| Hiệu ứng | Lớp lõi, viền, quầng, hạt, khói, xếp trước sau và nhịp từng lớp. [Skill](t3/.agents/skills/t3-vfx-layers/SKILL.md) |
+| Phong cách art | Làm art mới hợp với art có sẵn, kiểm ở cỡ hiển thị. [Skill](t3/.agents/skills/t3-art-direction/SKILL.md) |
 | Spine trong Unity | Chọn runtime và renderer, nhập skeleton, kiểm mix, event và skin. [Skill](t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) |
 | Unity | [Animation](t3/.agents/skills/t3-unity-animation/SKILL.md), [VFX và shader](t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md), [texture mobile](t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [sắp xếp asset](t3/.agents/skills/t3-unity-asset-organization/SKILL.md) |
-| Art 2D và Photoshop | Đặt tên layer, cắt sprite, kiểm màu và alpha, xuất theo lô. [Art 2D](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
+| Art 2D và Photoshop | Tách chữ, logo và mảnh, đặt tên layer, cắt sprite, kiểm màu và alpha, xuất theo lô. [Art 2D](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
 | After Effects | Expression, Render Queue, chuỗi PNG có alpha. [Cơ bản](t3/.agents/skills/t3-after-effects-basics/SKILL.md) · [Scripting](t3/.agents/skills/t3-after-effects-scripting/SKILL.md) |
-| Nền tảng và bàn giao | [Timing và easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [bàn giao giữa ứng dụng](t3/.agents/skills/t3-cross-app-handoff/SKILL.md) |
+| Nền tảng và bàn giao | [Lập ý, timing và easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [bàn giao giữa ứng dụng](t3/.agents/skills/t3-cross-app-handoff/SKILL.md), [hỏi cách dùng](t3/.agents/skills/t3-help/SKILL.md) |
 
-Công cụ Python đi kèm: [`motion-study`](lab/tools/motion-study/README.md) tóm tắt nhịp key của một clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) giúp soạn key Spine 4.2 bằng số, [`refs`](lab/refs/README.md) kiểm thư viện tham khảo bằng SHA-256.
+Công cụ Python đi kèm: [`rig-check`](lab/tools/rig-check/README.md) soát rig Spine, [`png-check`](lab/tools/png-check/README.md) soát chuỗi PNG và mảnh đã tách, [`motion-study`](lab/tools/motion-study/README.md) tóm tắt nhịp key của một clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) giúp soạn key Spine 4.2 bằng số, [`refs`](lab/refs/README.md) kiểm thư viện tham khảo bằng SHA-256.
 
-Phần lớn skill viết bằng tiếng Anh, tài liệu viết bằng tiếng Việt.
+Skill viết bằng tiếng Anh cho trợ lý đọc, tài liệu viết bằng tiếng Việt.
 
 ## Cấu trúc repo
 
 ```text
-examples/   Mẫu đèn lồng và dữ liệu tổng hợp để chạy thử
-lab/        Công cụ Python: soát, xem trước, đánh dấu, so bản, đọc timeline
+examples/   Mẫu đèn lồng, chuỗi frame quầng sáng và dữ liệu tổng hợp để chạy thử
+lab/        Công cụ Python: soát clip, rig và ảnh, xem trước, đánh dấu, so bản, đọc timeline
 t3/         Skill và tài liệu tham khảo (Markdown), bộ cài cho Codex
 docs/       Cài đặt, kiến trúc, hướng dẫn đóng góp
 scripts/    CLI t3lab, kiểm link và vệ sinh repo, chạy test
@@ -127,6 +165,7 @@ setup.sh    Bộ cài cho macOS
 
 ## Tài liệu
 
+- [Trang cho trợ lý AI đọc trước](docs/ai-start.md)
 - [Mục lục tài liệu](docs/README.md)
 - [Cài và cập nhật](docs/getting-started.md)
 - [Lộ trình](ROADMAP.md)

@@ -2,6 +2,13 @@
 
 Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md).
 
+## Chưa phát hành
+
+- Thêm [trang cho trợ lý AI đọc trước](docs/ai-start.md): việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
+- Thêm ba skill: chia rig và dọn key Spine, làm art hợp với game, dựng hiệu ứng theo lớp. Mở rộng skill animation, Photoshop và vòng soát.
+- Thêm `rig-check` để soát rig Spine và `png-check` để soát chuỗi frame hiệu ứng, mảnh ảnh đã tách. Thêm mẫu quầng sáng để chạy thử.
+- `review-loop check` báo hiệu ứng chớp sáng trong một frame. `compare` chạy được khi không có file dấu.
+
 ## 0.13.0 — 2026-12-24
 
 - Thêm vòng soát clip Spine: kiểm lưới, thứ tự vẽ và chuyển động, trang đánh dấu đúng khung, so bản sửa với phần được đánh dấu, gom file bàn giao.

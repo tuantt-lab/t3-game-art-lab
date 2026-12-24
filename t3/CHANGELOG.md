@@ -1,5 +1,11 @@
 # Nhật ký phiên bản T3
 
+## Chưa phát hành
+
+- Thêm `t3-spine-rigging`, `t3-art-direction` và `t3-vfx-layers`.
+- Mở rộng `t3-animation-fundamentals` với bản lập ý chuyển động và bảng tìm chỗ yếu, `t3-photoshop-assets` với cách tách art có sẵn.
+- `t3-review-loop` gắn ghi chú với đúng bản, clip và frame trước khi sửa. Sửa hai lần chưa trúng thì dừng và đề xuất dựng lại phần đó.
+
 ## 0.13.0 — 2026-12-24
 
 - Thêm `t3-review-loop`: làm và sửa clip Spine theo vòng có người duyệt, kèm bảng chuyển ghi chú thành chỗ cần sửa.

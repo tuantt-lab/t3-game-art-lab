@@ -3,7 +3,7 @@
   loop.py check   FILE.json --clip CLIP [--loop]          numeric checks before a person looks
   loop.py page    FILE.json --clip CLIP --preview FOLDER  review page: step to a frame, mark it, or approve
   loop.py brief   FILE.json MARKS.json                    what to change, with the bones and keys behind it
-  loop.py compare BEFORE.json AFTER.json MARKS.json       prove that nothing outside the marks moved
+  loop.py compare BEFORE.json AFTER.json [MARKS.json]     prove that nothing outside the marks moved, or nothing at all
   loop.py handoff FILE.json --clip CLIP --approval APPROVAL.json --images DIR --output NEW_FOLDER
 
 Everything here uses the Python standard library. `page` needs the folder that
@@ -221,7 +221,8 @@ def compare(before: pose.Rig, after: pose.Rig, data: dict) -> dict:
 
 def do_compare(args) -> int:
     before, after = pose.Rig(pose.load(args.before)), pose.Rig(pose.load(args.after))
-    result = compare(before, after, read_marks(args.marks, args.before, before, decision="changes"))
+    data = read_marks(args.marks, args.before, before, decision="changes") if args.marks else {"clip": None, "fps": 30, "marks": []}
+    result = compare(before, after, data)
     for name, ranges in result["inside"].items():
         print(f"CHANGED  {name}: " + ", ".join(frame_text(run) for run in ranges) + " (marked)")
     for line in result["outside"]:
@@ -232,7 +233,10 @@ def do_compare(args) -> int:
     if limits:
         print("NOT COMPARED: motion from " + ", ".join(limits))
     good = not result["outside"] and not result["untouched"]
-    print("compare: only the marked parts and frames changed" if good else "compare: does not match the marks")
+    if args.marks:
+        print("compare: only the marked parts and frames changed" if good else "compare: does not match the marks")
+    else:
+        print("compare: no visible change" if good else "compare: the clips differ")
     return 0 if good else 1
 
 
@@ -295,7 +299,7 @@ def main(argv=None) -> int:
     versus = sub.add_parser("compare")
     versus.add_argument("before", type=Path)
     versus.add_argument("after", type=Path)
-    versus.add_argument("marks", type=Path)
+    versus.add_argument("marks", type=Path, nargs="?", help="leave out to check that nothing changed, for example after a key cleanup")
     handoff = sub.add_parser("handoff", parents=[options])
     handoff.add_argument("--approval", type=Path, required=True, help="saved with the Approve button")
     handoff.add_argument("--images", type=Path, required=True)

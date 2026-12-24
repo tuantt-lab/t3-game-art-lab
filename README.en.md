@@ -12,6 +12,20 @@
 
 *The sample in this repository, at real speed. Version 1 has four deliberate faults, version 2 is clean and has one mark, version 3 changes only the tassel.*
 
+## Who it is for
+
+Artists, animators and VFX artists on 2D games who use Spine, Photoshop, After Effects or Unity together with an AI assistant such as Codex or Claude Code. You do not need to program: the assistant reads the guides and runs the commands, and you look at the picture and decide.
+
+| Everyday job | Give the assistant | You get |
+| --- | --- | --- |
+| Revise a clip without touching approved parts | The JSON exported from Spine and your notes | A new version, compared with the old one frame by frame |
+| Check a rig before delivery | The JSON and the images folder | Missing images, idle bones, wrong weights, keys between frames |
+| Check an effect rendered from After Effects | The folder with the PNG sequence | Missing frames, flashes, clipped edges, an open loop |
+| Check parts just cut out in Photoshop | The separated PNG files | A page that shows every edge on three backgrounds, and likely background leftovers |
+| Paint missing art, build an effect, plan a new clip | Pictures from the game and your request | The assistant follows the written steps, and you approve |
+
+**To let an assistant look at this repository:** send it the link and ask it to read [docs/ai-start.md](docs/ai-start.md) first. That page (in Vietnamese) lists which skill fits which job, commands to verify the tools, and the limits.
+
 ## Why a loop
 
 Ask an assistant to fix "the tassel is too stiff" and you often get back a clip where parts you had approved have moved too. This loop holds to three rules:
@@ -61,6 +75,27 @@ CHANGED  tassel: frames 35-95 (marked)
 compare: only the marked parts and frames changed
 ```
 
+Check a rig, and an effect sequence with three deliberate faults:
+
+```sh
+python scripts/t3lab.py run rig-check/rig examples/lantern/lantern-v3.json --images examples/lantern/images
+python scripts/t3lab.py run png-check/sequence examples/glow-sequence/faults --fps 24 --loop
+```
+
+```text
+9 bones, 5 slots, 1 skin(s), 1 mesh(es) with 45 vertices, 1 weighted (up to 2 bones per vertex)
+clip gust: 96 frames, 61 keys
+rig: 0 error(s), 0 warning(s)
+```
+
+```text
+15 frames, 96x96, 0.62s at 24 fps; the effect uses 80x67 (58% of the canvas)
+ERROR frame-missing   no file for frame 5
+WARN  canvas-edge     glow_0013.png, glow_0014.png: the effect touches the right edge and may be cut off
+WARN  light-jump      glow_0011.png: brightness is 823 for one frame, about 513 on both sides
+sequence: 1 error(s), 2 warning(s)
+```
+
 On macOS and Linux, use `python3` if `python` is not available.
 
 ### Preview, mark and hand off
@@ -84,7 +119,7 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 ## Current limits
 
 - It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check.
-- The checks do not judge whether motion looks good.
+- The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.
 - Nothing here drives Spine, Photoshop, After Effects or Unity. Someone still has to play the clip in the game.
 
 ## Use it with Codex or Claude Code
@@ -113,25 +148,28 @@ Start a new assistant session to see the skills. To try the installer in a separ
 
 ## Other skills
 
-The repository also has 13 short skills that the assistant loads when a task calls for them. [Full catalog](t3/README.md)
+The repository also has 16 short skills that the assistant loads when a task calls for them. [Full catalog](t3/README.md)
 
 | Area | Covers |
 | --- | --- |
+| Spine rigs | Splitting parts, meshes, weights, draw order, key cleanup, checks before export. [Skill](t3/.agents/skills/t3-spine-rigging/SKILL.md) |
+| Effects | Core, edge, glow, particle and smoke layers, their depth and timing. [Skill](t3/.agents/skills/t3-vfx-layers/SKILL.md) |
+| Art style | Making new art fit the existing art, checked at display size. [Skill](t3/.agents/skills/t3-art-direction/SKILL.md) |
 | Spine in Unity | Choosing a runtime and renderer, importing skeletons, checking mixes, events and skins. [Skill](t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) |
 | Unity | [Animation](t3/.agents/skills/t3-unity-animation/SKILL.md), [VFX and shaders](t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md), [mobile textures](t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [asset organization](t3/.agents/skills/t3-unity-asset-organization/SKILL.md) |
-| 2D art and Photoshop | Layer naming, sprite cropping, color and alpha checks, batch export. [2D art](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
+| 2D art and Photoshop | Splitting text, logos and parts, layer naming, sprite cropping, color and alpha checks, batch export. [2D art](t3/.agents/skills/t3-2d-art-prep/SKILL.md) · [Photoshop](t3/.agents/skills/t3-photoshop-assets/SKILL.md) |
 | After Effects | Expressions, Render Queue, PNG sequences with alpha. [Basics](t3/.agents/skills/t3-after-effects-basics/SKILL.md) · [Scripting](t3/.agents/skills/t3-after-effects-scripting/SKILL.md) |
-| Foundations and handoff | [Timing and easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [cross-app handoff](t3/.agents/skills/t3-cross-app-handoff/SKILL.md) |
+| Foundations and handoff | [Planning, timing and easing](t3/.agents/skills/t3-animation-fundamentals/SKILL.md), [Git LFS](t3/.agents/skills/t3-git-lfs-assets/SKILL.md), [cross-app handoff](t3/.agents/skills/t3-cross-app-handoff/SKILL.md), [help](t3/.agents/skills/t3-help/SKILL.md) |
 
-Other Python tools: [`motion-study`](lab/tools/motion-study/README.md) summarizes the key rhythm of a clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) helps write Spine 4.2 keys as numbers, and [`refs`](lab/refs/README.md) verifies a reference library with SHA-256.
+Other Python tools: [`rig-check`](lab/tools/rig-check/README.md) checks a Spine rig, [`png-check`](lab/tools/png-check/README.md) checks PNG sequences and separated parts, [`motion-study`](lab/tools/motion-study/README.md) summarizes the key rhythm of a clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) helps write Spine 4.2 keys as numbers, and [`refs`](lab/refs/README.md) verifies a reference library with SHA-256.
 
-Most skills are in English; the rest of the documentation is in Vietnamese.
+Skills are in English for the assistant; the rest of the documentation is in Vietnamese.
 
 ## Repository layout
 
 ```text
-examples/   The lantern sample and synthetic data to try
-lab/        Python tools: check, preview, mark, compare, read timelines
+examples/   The lantern sample, a glow sequence and synthetic data to try
+lab/        Python tools: check clips, rigs and images, preview, mark, compare, read timelines
 t3/         Skills and reference guides (Markdown), Codex installer
 docs/       Installation, architecture, contributor guides
 scripts/    The t3lab CLI, link and hygiene checks, test runner
@@ -141,6 +179,7 @@ setup.sh    macOS installer
 
 ## Documentation
 
+- [Start page for AI assistants](docs/ai-start.md)
 - [Documentation index](docs/README.md)
 - [Install and update](docs/getting-started.md)
 - [Roadmap](ROADMAP.md)

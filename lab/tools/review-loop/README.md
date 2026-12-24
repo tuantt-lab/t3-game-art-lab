@@ -7,7 +7,7 @@ Năm lệnh cho một clip Spine 4.2 dạng JSON. Chỉ dùng thư viện chuẩ
 | `check FILE.json --clip CLIP` | Soát lưới, thứ tự vẽ và chuyển động | 0: sạch, 1: có điểm cần xem |
 | `page FILE.json --clip CLIP --preview THƯ_MỤC` | Tạo `review.html` để người xem đánh dấu hoặc duyệt | 2: còn lỗi hoặc video của bản khác |
 | `brief FILE.json MARKS.json` | In phần cần sửa, kèm xương và key liên quan | |
-| `compare CŨ.json MỚI.json MARKS.json` | Kiểm chỉ chỗ được đánh dấu thay đổi | 1: có thay đổi ngoài dấu, hoặc dấu chưa được sửa |
+| `compare CŨ.json MỚI.json [MARKS.json]` | Kiểm chỉ chỗ được đánh dấu thay đổi. Bỏ file dấu để kiểm hình không đổi, ví dụ sau khi dọn key | 1: có thay đổi ngoài dấu, hoặc dấu chưa được sửa |
 | `handoff FILE.json --clip CLIP --approval DUYỆT.json --images ẢNH --output THƯ_MỤC` | Gom file bàn giao kèm SHA-256 | 2: chưa duyệt đúng bản này |
 
 ```sh
@@ -26,6 +26,7 @@ python scripts/t3lab.py run review-loop/loop check examples/lantern/lantern-v1.j
 | `order-effect-over-body` | warn | Quầng sáng, khói hoặc hạt vẽ trên thân. Dựa vào tên, sửa bằng `--body` và `--role` |
 | `order-flicker` | warn | Thứ tự vẽ đổi 1–2 frame rồi trở lại |
 | `pop` | warn | Một frame nhảy xa hơn hẳn các frame quanh nó |
+| `flash` | warn | Hiệu ứng đang hiện thì sáng lên hoặc tối đi đột ngột trong một frame. Đòn đánh có thể cố ý chớp |
 | `loop-speed` | warn | Tốc độ đổi đột ngột qua điểm lặp |
 | `mesh-unused-vertex` | warn | Đỉnh không thuộc tam giác nào |
 

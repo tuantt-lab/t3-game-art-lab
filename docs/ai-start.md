@@ -39,7 +39,16 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | File lớn trong Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
 | Hỏi cách cài và dùng repo | [t3-help](../t3/.agents/skills/t3-help/SKILL.md) | `doctor` |
 
-Bộ cài đăng ký cả bộ, không chọn lẻ từng skill. Trợ lý tự nạp skill khớp với việc đang làm. [Cách cài](getting-started.md)
+## Nên bắt đầu từ đâu
+
+| Người dùng chủ yếu làm | Thử trước | Dùng kèm |
+| --- | --- | --- |
+| Spine | `t3-review-loop` với một clip thật | `t3-spine-rigging`, `t3-animation-fundamentals` |
+| Photoshop | `t3-photoshop-assets` với vài mảnh PNG đã tách | `t3-2d-art-prep`, `t3-art-direction` |
+| After Effects | `t3-after-effects-basics` với một chuỗi PNG đã render | `t3-vfx-layers`, `t3-after-effects-scripting` |
+| Unity | `t3-unity-vfx-shaders` hoặc `t3-unity-animation` | `t3-spine-unity-runtime`, `t3-unity-mobile-textures` |
+
+Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng ký cả 17 skill, không chọn lẻ, và trợ lý chỉ nạp skill khớp với việc đang làm. Nếu máy đã có skill cùng tên từ nơi khác, đọc file trong repo thay vì cài đè. [Cách cài](getting-started.md)
 
 ## Giới hạn thật
 

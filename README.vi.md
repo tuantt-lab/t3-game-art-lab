@@ -8,9 +8,9 @@
 
 **Skill và công cụ soát lỗi giúp Claude Code hoặc Codex làm art game 2D: rig và animation Spine, VFX, Photoshop, After Effects và Unity.**
 
-Dành cho artist, animator và người làm VFX game 2D. Bạn không cần biết lập trình: trợ lý đọc hướng dẫn, chạy lệnh, còn bạn xem hình và quyết định.
+Dành cho artist, animator và người làm VFX game 2D. Bạn không cần viết mã: trợ lý đọc hướng dẫn, chạy lệnh trên file bạn xuất ra, còn bạn xem hình và quyết định.
 
-Công cụ đọc JSON xuất từ Spine 4.2 và file PNG. Chúng không mở hay điều khiển các ứng dụng trên, không vẽ, không chấm chuyển động đẹp hay xấu. [Giới hạn hiện tại](#giới-hạn-hiện-tại)
+Công cụ soát JSON xuất từ Spine 4.2 và file PNG. Với Photoshop, After Effects và Unity, phần lớn là hướng dẫn bằng chữ. Repo không mở hay điều khiển các ứng dụng này, không vẽ, không chấm chuyển động đẹp hay xấu. [Giới hạn hiện tại](#giới-hạn-hiện-tại)
 
 ## Thử trong một phút
 
@@ -90,8 +90,11 @@ Nhờ trợ lý sửa "tua đèn cứng quá", bạn thường nhận lại mộ
 ## Giới hạn hiện tại
 
 - Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm.
+- Với phần được đánh dấu, `compare` kiểm chuyển động ngoài khoảng frame đã đánh dấu, nhưng không báo khi phần đó đổi ảnh hoặc blend mode.
 - Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.
 - Công cụ không điều khiển Spine, Photoshop, After Effects hay Unity. Clip trong game vẫn cần người mở kiểm.
+- Các mẫu còn nhỏ: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật, và xem trước clip mới chạy thử trên Windows.
+- File duyệt không phải chữ ký. Ai cũng tạo được nó, nên vòng này dựa vào việc người xem tự bấm Duyệt.
 
 ## Cài đặt
 
@@ -126,7 +129,7 @@ Mỗi plugin mang theo một bản chép của repo (khoảng 4 MB) nên có s�
 
 ### Cài bằng bộ cài
 
-Đăng ký cả 17 skill từ bản clone của bạn. Windows, cho Codex và Claude Code:
+Đăng ký cả 17 skill từ bản clone của bạn; plugin không có `t3-help` vì skill đó giải thích bộ cài này. Windows, cho Codex và Claude Code:
 
 ```powershell
 .\setup.ps1          # xem trước, không ghi gì

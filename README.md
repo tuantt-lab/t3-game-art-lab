@@ -8,9 +8,9 @@
 
 **Skills and checking tools that help Claude Code or Codex with 2D game art: Spine rigs and animation, VFX, Photoshop, After Effects and Unity.**
 
-It is for artists, animators and VFX artists on 2D games. You do not need to program: the assistant reads the guides and runs the commands, and you look at the picture and decide.
+It is for artists, animators and VFX artists on 2D games. You do not need to write code: the assistant reads the guides and runs commands on files you export, and you look at the picture and decide.
 
-The tools read exported Spine 4.2 JSON and PNG files. They do not open or drive any of these apps, generate art, or judge whether motion looks good. [Current limits](#current-limits)
+The tools check exported Spine 4.2 JSON and PNG files. For Photoshop, After Effects and Unity you mostly get written guides. Nothing here opens or drives these apps, generates art, or judges whether motion looks good. [Current limits](#current-limits)
 
 ## Try it in a minute
 
@@ -110,8 +110,11 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 ## Current limits
 
 - It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check.
+- For a marked part, `compare` checks its motion outside the marked frames, but does not report a different image or blend mode.
 - The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.
 - Nothing here drives Spine, Photoshop, After Effects or Unity. Someone still has to play the clip in the game.
+- The samples are small: a lantern with nine bones and a glow. There is no character sample yet, and clip preview has only been tried on Windows.
+- The approval file is not a signature. Anyone can create one, so the loop relies on the reviewer pressing Approve.
 
 ## Install
 
@@ -146,7 +149,7 @@ Each plugin carries its own copy of this repository (about 4 MB), so the checkin
 
 ### With the installer
 
-Registers all 17 skills from your clone. Windows, for Codex and Claude Code:
+Registers all 17 skills from your clone; the plugins leave out `t3-help`, which explains this installer. Windows, for Codex and Claude Code:
 
 ```powershell
 .\setup.ps1          # preview, writes nothing

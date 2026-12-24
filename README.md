@@ -109,7 +109,8 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 
 ## Current limits
 
-- It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check.
+- It reads Spine 4.2 JSON. For clips with IK, transform, path or physics constraints, or linked meshes, the tools print what they did not check. In that case `compare` with marks can pass although a constraint moved an unmarked part, for example after an IK target changed. Run it without the marks file as well: it lists every bone that changed.
+- The PNG sequence check needs an alpha channel. For an effect rendered on black it reports the missing alpha, then skips brightness, edges and the loop.
 - `check` does not report a part that shows for exactly one frame, because a hit can flash on purpose. A part that drops out for one frame is reported only when it looks like an effect.
 - The checks do not judge whether motion looks good. The tools do not cut or paint images, and they do not read `.spine`, `.psd` or `.aep` files.
 - Nothing here drives Spine, Photoshop, After Effects or Unity. Someone still has to play the clip in the game.
@@ -190,7 +191,7 @@ The repository also has 16 short skills that the assistant loads when a task cal
 
 Other Python tools: [`rig-check`](lab/tools/rig-check/README.md) checks a Spine rig, [`png-check`](lab/tools/png-check/README.md) checks PNG sequences and separated parts, [`motion-study`](lab/tools/motion-study/README.md) summarizes the key rhythm of a clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) helps write Spine 4.2 keys as numbers, and [`refs`](lab/refs/README.md) verifies a reference library with SHA-256.
 
-Skills, this page and the [start page for AI assistants](docs/ai-start.md) are in English. The other documentation is in Vietnamese.
+Skills, this page and the [start page for AI assistants](docs/ai-start.md) are in English. The other documentation and some command messages are in Vietnamese.
 
 ## Documentation
 

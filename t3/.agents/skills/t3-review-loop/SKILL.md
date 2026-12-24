@@ -35,10 +35,10 @@ Done when no error is left and every warning has a reason.
 
 ```sh
 t3lab run spine-preview/preview FILE.json --anim CLIP --output REVIEW_FOLDER
-t3lab run review-loop/loop page FILE.json --clip CLIP --loop --preview REVIEW_FOLDER
+t3lab run review-loop/loop page FILE.json --clip CLIP --loop --preview REVIEW_FOLDER --lang en
 ```
 
-Watch the video yourself first. Then give the person `REVIEW_FOLDER/review.html`. They stop on a frame, draw a box, write a note and download `FILE-marks.json`, or press Approve and download `FILE-approval.json`. If the preview tools are missing, say so. A still image does not show timing.
+The page is in Vietnamese without `--lang en`. Watch the video yourself first. Then give the person `REVIEW_FOLDER/review.html`. They stop on a frame, draw a box, write a note and download `FILE-marks.json`, or press Approve and download `FILE-approval.json`. If the preview tools are missing, say so. A still image does not show timing.
 
 ## 5. Change only what was marked
 
@@ -56,7 +56,7 @@ A note belongs to the version the person watched. If it came as text without mar
 t3lab run review-loop/loop compare OLD.json NEW.json OLD-marks.json
 ```
 
-`OUTSIDE` means something the marks do not allow has changed: an unmarked part or frame, or the image, blend mode, size, mesh, weights or setup pose of a marked part. Undo it. If the note cannot be met without it, show the person that line and ask. `MISSED` means a mark had no effect. Repeat steps 3 and 4 on the new file. When two edits have missed the same note, stop adjusting that spot: the cause is probably elsewhere, such as the pose, the mesh or the idea of the move. Say what you tried, ask what the person sees, and propose to rebuild that part from its key poses.
+`OUTSIDE` means something the marks do not allow has changed: an unmarked part or frame, or the image, blend mode, size, mesh, weights or setup pose of a marked part. Undo it. If the note cannot be met without it, show the person that line and ask. `MISSED` means a mark had no effect, or its change only shows in a skin other than the default. After `NOT COMPARED`, run it again without the marks file: it lists every bone that changed, and a changed IK target can move an unmarked part that this command cannot see. Without a marks file at all, check that each listed line belongs to the agreed change. Repeat steps 3 and 4 on the new file. When two edits have missed the same note, stop adjusting that spot: the cause is probably elsewhere, such as the pose, the mesh or the idea of the move. Say what you tried, ask what the person sees, and propose to rebuild that part from its key poses.
 
 ## 7. Hand off
 

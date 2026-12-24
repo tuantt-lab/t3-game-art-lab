@@ -105,7 +105,8 @@ python scripts/t3lab.py run review-loop/loop handoff examples/lantern/lantern-v3
 
 ## Giới hạn hiện tại
 
-- Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm.
+- Đọc JSON của Spine 4.2. Clip dùng IK, transform, path, physics hoặc linked mesh thì công cụ in rõ phần chưa kiểm. Khi đó `compare` có file dấu vẫn có thể đạt dù constraint đã kéo phần không được đánh dấu, ví dụ sau khi đổi IK target. Chạy thêm lần nữa không có file dấu: lệnh liệt kê mọi xương đã đổi.
+- Lệnh soát chuỗi PNG cần kênh alpha. Với hiệu ứng render trên nền đen, lệnh báo thiếu alpha rồi bỏ qua phần soát độ sáng, mép và điểm lặp.
 - `check` không báo phần chỉ hiện đúng một frame, vì đòn đánh có thể cố ý chớp. Phần mất đi một frame chỉ bị báo khi nó giống một hiệu ứng.
 - Máy soát không chấm chuyển động đẹp hay xấu. Công cụ không tách ảnh, không vẽ và không đọc file `.spine`, `.psd`, `.aep`.
 - Công cụ không điều khiển Spine, Photoshop, After Effects hay Unity. Clip trong game vẫn cần người mở kiểm.
@@ -186,7 +187,7 @@ Ngoài vòng soát, repo có 16 skill ngắn mà trợ lý tự nạp khi gặp 
 
 Công cụ Python đi kèm: [`rig-check`](lab/tools/rig-check/README.md) soát rig Spine, [`png-check`](lab/tools/png-check/README.md) soát chuỗi PNG và mảnh đã tách, [`motion-study`](lab/tools/motion-study/README.md) tóm tắt nhịp key của một clip, [`animation-authoring`](lab/tools/animation-authoring/README.md) giúp soạn key Spine 4.2 bằng số, [`refs`](lab/refs/README.md) kiểm thư viện tham khảo bằng SHA-256.
 
-Skill viết bằng tiếng Anh cho trợ lý đọc, tài liệu viết bằng tiếng Việt.
+Skill viết bằng tiếng Anh cho trợ lý đọc, tài liệu viết bằng tiếng Việt. README và trang cho trợ lý AI có thêm bản tiếng Anh.
 
 ## Tài liệu
 

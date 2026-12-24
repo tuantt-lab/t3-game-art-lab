@@ -35,7 +35,7 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | Viết script After Effects | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline, tween UI trong Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
 | Nhập và phát Spine trong Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particle, vật liệu, shader, hiệu năng trong Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | Script đọc particle trong project Unity |
+| Particle, vật liệu, shader, hiệu năng trong Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | Script tìm lỗi particle từ bản kiểm kê; muốn có bản kiểm kê phải chạy C# trong Unity Editor |
 | Texture mobile, sắp xếp asset Unity | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
 | Chuyển asset qua nhiều ứng dụng | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
 | File lớn trong Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
@@ -64,10 +64,11 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 | Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED` |
 | Photoshop | Hướng dẫn tách và xuất, soát PNG đã xuất | Đọc PSD, tự tách ảnh, vẽ bù |
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
-| Unity | Hướng dẫn thiết lập và kiểm, script chỉ đọc cho particle | Chạy game, đo hiệu năng thay người dùng |
+| Unity | Hướng dẫn thiết lập và kiểm, soát bản kiểm kê particle bằng script | Chạy game, đo hiệu năng thay người dùng |
 
-- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
-- Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`.
+- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem. `compare` có file dấu vẫn có thể đạt dù IK target đã kéo phần không được đánh dấu; chạy thêm lần nữa không có file dấu, lệnh liệt kê mọi xương đã đổi.
+- Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`. `brief` và `compare` không có tuỳ chọn này: `compare` tìm thay đổi ngoài dấu ở mọi skin, nhưng in `MISSED` khi phần được đánh dấu chỉ đổi trong skin khác.
+- `png-check/sequence` cần kênh alpha. Thiếu alpha thì lệnh dừng sau phần kiểm khung ảnh và số frame.
 - Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
 - Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.
 - Các mẫu chạy thử nhỏ và do repo tự tạo: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật.

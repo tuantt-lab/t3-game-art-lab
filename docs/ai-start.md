@@ -35,7 +35,7 @@ If the skills are not installed, open the file in the middle column and follow i
 | Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline and UI tweens in Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
 | Import and play Spine in Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | A script that reads particles in a Unity project |
+| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | A script that lists particle problems from an inventory; making the inventory means running C# in the Unity Editor |
 | Mobile textures, organizing Unity assets | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
 | Move assets through several apps | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
 | Large files in Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
@@ -64,10 +64,11 @@ The assistant loads only the skill that matches the current job.
 | Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED` |
 | Photoshop | Explain splitting and export, check exported PNG files | Read PSD files, cut images apart, paint what was hidden |
 | After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
-| Unity | Explain setup and checks, read particles with a script | Run the game or measure performance for the person |
+| Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
 
-- Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part.
-- Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`.
+- Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks can pass although an IK target moved an unmarked part; run it without the marks file too, which lists every bone that changed.
+- Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`. `brief` and `compare` have no such option: `compare` finds unmarked changes in every skin, but prints `MISSED` for a marked change that only shows in another skin.
+- `png-check/sequence` needs an alpha channel. Without one it stops after the canvas and frame number checks.
 - Spine 4.3 is not supported yet; the command names the version it found.
 - The tools find faults that can be measured. They do not judge beauty, and no reported fault does not mean the clip is good.
 - The samples are small and were made for this repository: a lantern with nine bones and a glow. There is no character sample yet.

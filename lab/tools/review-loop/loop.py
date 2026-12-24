@@ -275,7 +275,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     options = argparse.ArgumentParser(add_help=False)
     options.add_argument("source", type=Path)
-    options.add_argument("--clip", required=True)
+    options.add_argument("--clip")
     options.add_argument("--loop", action="store_true", help="the clip repeats: also check the seam")
     options.add_argument("--body", action="append", default=[], metavar="PART", help="part that effects must stay behind; globs allowed")
     options.add_argument("--role", action="append", default=[], metavar="PART=ROLE", help=f"correct a guess: {', '.join(layers.ROLES)}")
@@ -303,6 +303,11 @@ def main(argv=None) -> int:
     handoff.add_argument("--output", type=Path, required=True, help="new folder; never overwritten")
     args = parser.parse_args(argv)
     try:
+        if args.command == "check" and getattr(args, "clip", None) is None:
+            rig = pose.Rig(pose.load(args.source), args.skin)
+            raise LoopError(f"--clip is required; available: {', '.join(rig.clips) or 'none'}")
+        if args.command in ("page", "handoff") and args.clip is None:
+            parser.error("the following arguments are required: --clip")
         return globals()[f"do_{args.command}"](args)
     except (LoopError, pose.RigError, OSError, KeyError, TypeError) as error:
         print(f"loop: {error}", file=sys.stderr)

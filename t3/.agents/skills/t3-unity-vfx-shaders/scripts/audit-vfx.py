@@ -12,7 +12,6 @@ import os
 from pathlib import Path, PurePosixPath
 import stat
 import subprocess
-import sys
 
 SCHEMA = "t3-vfx-inventory/1"
 

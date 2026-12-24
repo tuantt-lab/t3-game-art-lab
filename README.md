@@ -111,7 +111,7 @@ macOS, cho Claude Code:
 ./t3lab.sh doctor
 ```
 
-Mở phiên trợ lý mới để thấy skill. Muốn thử trong thư mục riêng, thêm `-TargetHome <thư-mục>` (Windows) hoặc `--home <thư-mục>` (macOS). Cập nhật, gỡ cài, Linux và lỗi thường gặp có trong [hướng dẫn cài đặt](docs/getting-started.md).
+Bộ cài thêm skill và một khối có đánh dấu vào file chỉ dẫn chung của trợ lý (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), giữ nguyên phần bạn đã viết. Mở phiên trợ lý mới để thấy skill. Muốn thử trong thư mục riêng, thêm `-TargetHome <thư-mục>` (Windows) hoặc `--home <thư-mục>` (macOS). Cập nhật, gỡ cài, Linux và lỗi thường gặp có trong [hướng dẫn cài đặt](docs/getting-started.md).
 
 ## Các skill khác
 

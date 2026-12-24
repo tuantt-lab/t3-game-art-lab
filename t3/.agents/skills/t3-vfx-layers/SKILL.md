@@ -36,7 +36,7 @@ For every layer choose **behind** the object, **on** its surface or **in front**
 
 ## 5. Check by number, then by eye
 
-For a PNG sequence:
+Commands run from the repository that contains `t3lab` (`.\t3lab` on Windows, `./t3lab.sh` elsewhere). For a PNG sequence:
 
 ```sh
 t3lab run png-check/sequence FOLDER --fps 24 --loop

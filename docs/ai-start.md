@@ -48,18 +48,18 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | After Effects | `t3-after-effects-basics` với một chuỗi PNG đã render | `t3-vfx-layers`, `t3-after-effects-scripting` |
 | Unity | `t3-unity-vfx-shaders` hoặc `t3-unity-animation` | `t3-spine-unity-runtime`, `t3-unity-mobile-textures` |
 
-Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng ký cả 17 skill, không chọn lẻ, và trợ lý chỉ nạp skill khớp với việc đang làm. Nếu máy đã có skill cùng tên từ nơi khác, đọc file trong repo thay vì cài đè. [Cách cài](getting-started.md)
+Chưa cần cài để thử: mở file skill rồi làm theo. Bộ cài đăng ký cả 17 skill, không chọn lẻ, kèm hai skill dẫn đường (`t3-lab`, `t3-work-assistant`) và một khối có đánh dấu trong file chỉ dẫn chung của trợ lý. Trợ lý chỉ nạp skill khớp với việc đang làm. Nếu máy đã có skill cùng tên từ nơi khác, bộ cài dừng lại và không ghi đè: khi đó đọc thẳng file trong repo. [Cách cài](getting-started.md)
 
 ## Giới hạn thật
 
 | Ứng dụng | Làm được | Không làm được |
 | --- | --- | --- |
-| Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: lệnh in `NOT CHECKED` |
+| Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED` |
 | Photoshop | Hướng dẫn tách và xuất, soát PNG đã xuất | Đọc PSD, tự tách ảnh, vẽ bù |
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
 | Unity | Hướng dẫn thiết lập và kiểm, script chỉ đọc cho particle | Chạy game, đo hiệu năng thay người dùng |
 
-- Rig có IK hoặc constraint khác: `rig-check` vẫn soát đủ ảnh, xương, weight và key. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
+- Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem.
 - Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`.
 - Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
 - Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.

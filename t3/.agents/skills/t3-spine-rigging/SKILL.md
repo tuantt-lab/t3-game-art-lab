@@ -5,7 +5,7 @@ description: Plan, review and clean up a Spine 4.2 rig - bones, meshes, weights,
 
 # Spine rigging
 
-Ask for the JSON export and the images folder. The checks read those two. They do not open `.spine` files, so an assistant without the Spine Editor changes the JSON or tells the artist what to change in the editor.
+Ask for the JSON export and the images folder. The checks read those two. They do not open `.spine` files, so an assistant without the Spine Editor changes the JSON or tells the artist what to change in the editor. Commands run from the repository that contains `t3lab` (`.\t3lab` on Windows, `./t3lab.sh` elsewhere).
 
 ## 1. See what is there
 

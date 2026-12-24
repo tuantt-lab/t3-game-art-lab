@@ -131,7 +131,7 @@ macOS, for Claude Code:
 ./t3lab.sh doctor
 ```
 
-Start a new assistant session to see the skills. To try the installer in a separate folder, add `-TargetHome <folder>` (Windows) or `--home <folder>` (macOS). Updating, uninstalling, Linux and common errors are covered in the [installation guide](docs/getting-started.md).
+The installer adds the skills and one marked block to the assistant's global instruction file (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`), and keeps what you wrote there. Start a new assistant session to see the skills. To try the installer in a separate folder, add `-TargetHome <folder>` (Windows) or `--home <folder>` (macOS). Updating, uninstalling, Linux and common errors are covered in the [installation guide](docs/getting-started.md).
 
 ## Other skills
 

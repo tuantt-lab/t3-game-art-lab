@@ -15,8 +15,8 @@ A timeline is easy to change when each key has a reason and sits where the artis
 1. Save a copy, and keep it for the comparison in step 5.
 2. Run `t3lab run rig-check/rig FILE.json`. `key-off-grid` counts keys between frames, and `key-flat` counts keys in the middle of a hold.
 3. In Spine, select the animation in the tree and use **Clean Up**. It deletes keys that change nothing. For an animation that the game plays on a higher track, tick **Layered** on it first. Without that, Clean Up can delete a key that equals the setup pose but is needed to override the track below.
-4. Off-grid keys usually come from scaling a selection. Move each one to the nearest frame, unless it is there on purpose, such as an exact hit time.
-5. Export to a new file and run `t3lab run review-loop/loop compare OLD.json NEW.json`. Without a marks file it lists every visible difference, and a cleanup should have none. Constraint, event and sequence keys are compared as data, so a removed one is listed even when it did nothing. Look at those yourself.
+4. Off-grid keys usually come from scaling a selection. Move each one to the nearest frame, unless it is there on purpose, such as an exact hit time. This changes the picture a little, so do it after step 5 has confirmed the deletions.
+5. Export to a new file and run `t3lab run review-loop/loop compare OLD.json NEW.json`. Without a marks file it lists every visible difference, and deleting keys that did nothing should leave none. Constraint, event and sequence keys are compared as data, so a removed one is listed even when it did nothing. Look at those yourself.
 
 ## Baked keys
 

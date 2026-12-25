@@ -20,10 +20,10 @@ LANTERN = HERE.parents[2] / "examples/lantern"
 
 def missing_tool():
     """What stops a real render on this machine, or None."""
-    for find in (preview.find_runtime, preview.find_browser, preview.find_ffmpeg):
+    for find in (preview.find_runtime, preview.headless_chrome.find_browser, preview.find_ffmpeg):
         try:
             find()
-        except preview.PreviewError as error:
+        except (preview.PreviewError, OSError) as error:
             return str(error)
     return None
 

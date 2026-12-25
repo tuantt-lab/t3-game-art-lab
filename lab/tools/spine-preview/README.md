@@ -18,6 +18,21 @@ Thư mục `--output` phải chưa tồn tại. Ảnh được tìm theo thứ t
 
 Repo không kèm Spine Runtime vì nó có giấy phép riêng. Đọc [Spine Runtimes License](https://esotericsoftware.com/spine-runtimes-license) trước khi dùng trong sản phẩm. Để thư mục runtime ngoài Git.
 
+## Script tự viết
+
+Script Python dựng ảnh hay video bằng trình duyệt nên mở Chrome qua [`headless_chrome.py`](../headless_chrome.py), đừng tự gọi `chrome.exe`:
+
+```python
+import sys
+sys.path.insert(0, "<thư mục repo>/lab/tools")
+import headless_chrome
+
+with headless_chrome.session("--screenshot=C:/shots/a.png", "--window-size=1280,720", url) as chrome:
+    chrome.wait(60)
+```
+
+Trên Windows, Chrome mở với hồ sơ trắng sẽ thử đăng nhập tài khoản máy bằng mật khẩu trống, và Windows tính đó là một lần nhập sai. Máy có ngưỡng khóa thì mở nhiều lần có thể làm tài khoản bị khóa. Module ghi sẵn hồ sơ để Chrome bỏ qua bước thử này. Nó cũng đóng Chrome cùng mọi process con khi xong, khi lỗi hoặc khi script bị tắt ngang, rồi xóa hồ sơ tạm. Hồ sơ còn sót sau khi bị tắt ngang được lượt sau dọn. Script cần thư mục tạm riêng thì dùng `lab_temp.folder("tên-")` để được dọn theo cách đó.
+
 ## Giới hạn
 
 Clip được phát một mình, từ setup pose, không mix. Kết quả trong Spine Editor và trong game cần kiểm riêng.

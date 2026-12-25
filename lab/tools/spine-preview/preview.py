@@ -21,18 +21,13 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 import threading
 from urllib.parse import unquote, urlsplit
 
 HERE = Path(__file__).resolve().parent
-BROWSERS = {
-    "win32": [f"{{{root}}}/{name}" for root in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")
-              for name in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")],
-    "darwin": ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-               "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-               "/Applications/Chromium.app/Contents/MacOS/Chromium"],
-}
+sys.path.insert(0, str(HERE.parent))
+import headless_chrome  # noqa: E402
+import lab_temp  # noqa: E402
 
 
 class PreviewError(Exception):
@@ -71,20 +66,6 @@ def find_art(source, skeleton, images=None, atlas=None):
         if folder.is_dir():
             return None, folder.resolve()
     raise PreviewError("no atlas or images folder beside the file; pass --images or --atlas")
-
-
-def find_browser(explicit=None):
-    explicit = explicit or os.environ.get("T3LAB_BROWSER")
-    if explicit:
-        return explicit
-    for pattern in BROWSERS.get(sys.platform, ()):
-        path = re.sub(r"\{(.+?)\}", lambda m: os.environ.get(m[1], "?"), pattern)
-        if Path(path).is_file():
-            return path
-    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
-        if shutil.which(name):
-            return shutil.which(name)
-    raise PreviewError("Chrome, Edge or Chromium not found; pass --browser or set T3LAB_BROWSER")
 
 
 def find_runtime(explicit=None):
@@ -159,23 +140,15 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def run_browser(browser, handler, state, profile, timeout):
+def run_browser(browser, handler, state, timeout):
     server = Server(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    process = subprocess.Popen(
-        [browser, "--headless=new", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
-         "--disable-extensions", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-         f"http://127.0.0.1:{server.server_port}/"],
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        if not state["event"].wait(timeout):
-            raise PreviewError(f"the browser gave no result after {timeout}s")
+        with headless_chrome.session("--no-default-browser-check", "--disable-extensions", "--use-angle=swiftshader",
+                                     "--enable-unsafe-swiftshader", f"http://127.0.0.1:{server.server_port}/", browser=browser):
+            if not state["event"].wait(timeout):
+                raise PreviewError(f"the browser gave no result after {timeout}s")
     finally:
-        process.terminate()
-        try:
-            process.wait(20)
-        except subprocess.TimeoutExpired:
-            process.kill()
         server.shutdown()
         server.server_close()
     if "error" in state:
@@ -231,7 +204,7 @@ def preview(args):
         raise PreviewError(f"clip not found; available: {', '.join(names) or 'none'}")
     atlas, images = find_art(source, skeleton, args.images, args.atlas)
     text = atlas.read_text(encoding="utf-8-sig") if atlas else loose_atlas(images)
-    runtime, browser, tool = find_runtime(args.runtime), find_browser(args.browser), find_ffmpeg(args.ffmpeg)
+    runtime, browser, tool = find_runtime(args.runtime), headless_chrome.find_browser(args.browser), find_ffmpeg(args.ffmpeg)
     output = args.output.resolve()
     if output.exists():
         raise PreviewError(f"output already exists, choose a new folder: {output}")
@@ -241,12 +214,11 @@ def preview(args):
              "/runtime.js": (runtime.read_bytes(), "text/javascript; charset=utf-8"),
              "/data/skeleton.json": (json.dumps(skeleton).encode(), "application/json"),
              "/data/skeleton.atlas": (text.encode("utf-8"), "text/plain; charset=utf-8")}
-    # Chrome may still hold a profile file for a moment after it exits.
-    with tempfile.TemporaryDirectory(prefix="spine-preview-", ignore_cleanup_errors=True) as temporary:
-        frames = Path(temporary) / "frames"
+    with lab_temp.folder("spine-preview-") as temporary:
+        frames = temporary / "frames"
         frames.mkdir()
         state = {"event": threading.Event()}
-        result = run_browser(browser, make_handler(job, files, images, frames, state), state, Path(temporary) / "profile", args.timeout)
+        result = run_browser(browser, make_handler(job, files, images, frames, state), state, args.timeout)
         for index, name in enumerate(clips):
             missing = [i for i in range(result["frames"][name]) if not (frames / str(index) / f"{i:05d}.png").is_file()]
             if missing:

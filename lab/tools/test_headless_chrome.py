@@ -110,7 +110,7 @@ class HeadlessChrome(unittest.TestCase):
         with fake_browser(self.base), headless_chrome.session(browser=GHOST) as chrome:
             self.running()
             state = chrome.profile / "Local State"
-            self.assertEqual(state.exists(), os.name == "nt")  # other systems get the empty profile they always had
+            self.assertEqual(state.exists(), os.name == "nt")  # nothing changes for other systems
             if os.name == "nt":
                 keys = json.loads(state.read_text(encoding="utf-8"))["password_manager"]
                 self.assertIs(keys["os_password_blank"], False)

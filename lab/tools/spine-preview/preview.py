@@ -18,6 +18,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+from socketserver import TCPServer
 import struct
 import subprocess
 import sys
@@ -133,6 +134,11 @@ def make_handler(job, files, images, frames, state):
 
 class Server(ThreadingHTTPServer):
     request_queue_size = 64
+
+    def server_bind(self):
+        # HTTPServer also looks up the name of the address, which took 35 s on a Mac without an answer. Nothing here uses it.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
 
     def handle_error(self, request, client_address):
         # The page retries a dropped connection; anything else is worth seeing.

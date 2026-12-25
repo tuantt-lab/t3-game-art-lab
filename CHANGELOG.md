@@ -14,6 +14,7 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 - `review-loop compare` có file dấu báo khi IK, transform, path hoặc physics constraint có thể kéo phần không được đánh dấu, kèm khung, constraint và nguyên nhân, rồi thoát 1. Trước đây lệnh vẫn đạt. Key thừa và lệch do làm tròn khi export không bị báo. Rig không có constraint cho kết quả như cũ.
 - Trang đánh dấu vẫn tua frame bằng phím ← và → sau khi bấm một nút. Phím cách vẫn bấm nút đang chọn.
 - `review-loop check` liệt kê tên clip khi thiếu `--clip`.
+- `spine-preview` không còn làm Windows ghi nhận một lần nhập sai mật khẩu mỗi lượt chạy. Chrome được đóng cùng mọi process con cả khi lệnh bị tắt ngang, và lượt sau dọn thư mục tạm còn sót. Script tự viết dùng được cùng cách mở này qua [`headless_chrome.py`](lab/tools/spine-preview/README.md#script-tự-viết).
 
 ## 0.13.0 — 2026-12-24
 

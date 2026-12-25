@@ -10,8 +10,9 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 import checks  # noqa: E402
+import headless_chrome  # noqa: E402
 import layers  # noqa: E402
 import loop  # noqa: E402
 import pose  # noqa: E402
@@ -338,13 +339,11 @@ const note = key("note", "ArrowRight"), number = key("first", "ArrowLeft");
 document.body.dataset.keys = [right, afterRight, left, afterLeft, space, note, number, frameNumber()].join(",");
 </script>"""
         path.write_text(html.replace("</html>", script + "</html>"), encoding="utf-8")
-        result = subprocess.run(
-            [CHROME, "--headless", "--no-first-run", "--disable-background-networking",
-             f"--user-data-dir={self.home / 'chrome'}", "--dump-dom", path.as_uri()],
-            capture_output=True, text=True, encoding="utf-8", timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('data-keys="false,2,false,1,true,true,true,1"', result.stdout)
+        with headless_chrome.session("--disable-background-networking", "--dump-dom", path.as_uri(), browser=CHROME,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8") as chrome:
+            out, err = chrome.communicate(timeout=30)
+        self.assertEqual(chrome.returncode, 0, err)
+        self.assertIn('data-keys="false,2,false,1,true,true,true,1"', out)
 
     def test_page_refuses_errors_and_old_previews(self):
         broken = LANTERN / "lantern-v1.json"

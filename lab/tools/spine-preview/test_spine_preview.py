@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+import zlib
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -32,6 +33,15 @@ def fake_png(path, width, height):
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", width, height))
 
 
+def tiny_png(path):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n"
+                     + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress((b"\0" + bytes((250, 40, 25, 255)) * 2) * 2))
+                     + chunk(b"IEND", b""))
+
+
 class PreviewTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -52,6 +62,48 @@ class PreviewTests(unittest.TestCase):
         (self.home / "bad.png").write_bytes(b"no")
         with self.assertRaises(preview.PreviewError):
             preview.loose_atlas(self.home)
+
+    def test_atlas_line_endings_and_name_whitespace(self):
+        path = self.home / "texture.atlas"
+        text = "\r\n tấm đỏ.png \t\r\n  size: 2, 2\rtấm đỏ \t\r\n  bounds: 0, 0, 2, 2\n \t\r\n\rtấm xanh.png\n"
+        path.write_bytes(text.encode("utf-8-sig"))
+        self.assertEqual(preview.read_atlas(path), "\n tấm đỏ.png\n  size: 2, 2\ntấm đỏ\n  bounds: 0, 0, 2, 2\n\n\ntấm xanh.png\n")
+        self.assertEqual(path.read_bytes(), text.encode("utf-8-sig"))
+
+    def test_render_atlas_and_name_a_missing_page(self):
+        missing = missing_tool()
+        if missing:
+            self.skipTest(missing)
+        name = "tấm đỏ"
+        source = self.home / "shape.json"
+        source.write_text(json.dumps({
+            "skeleton": {"spine": "4.2.00"}, "bones": [{"name": "root"}],
+            "slots": [{"name": "shape", "bone": "root", "attachment": name}],
+            "skins": [{"name": "default", "attachments": {"shape": {name: {"width": 2, "height": 2}}}}],
+            "animations": {"hold": {}},
+        }), encoding="utf-8")
+        images = self.home / "mảnh ảnh"
+        images.mkdir()
+        first, second = images / "tấm đỏ #1.png", self.home / "tấm xanh.png"
+        tiny_png(first)
+        tiny_png(second)
+        atlas = self.home / "texture.atlas"
+        atlas.write_bytes((
+            f"\r\n \t\r\n{first.relative_to(self.home).as_posix()} \t\r\nsize: 2, 2\r\n"
+            f"{name} \t\r\nbounds: 0, 0, 2, 2\r\n \t\n\r{second.name}\n"
+            "size: 2, 2\ntấm xanh\nbounds: 0, 0, 2, 2\n"
+        ).encode("utf-8-sig"))
+        args = [source, "--atlas", atlas, "--size", 64, 64, "--timeout", 30]
+        out = self.home / "out"
+        code, _, err = self.run_preview(*args, "--output", out)
+        self.assertEqual(code, 0, err)
+        self.assertTrue((out / "00-hold_1x.mp4").is_file())
+        second.unlink()
+        failed = self.home / "missing"
+        code, _, err = self.run_preview(*args, "--output", failed)
+        self.assertEqual(code, 1)
+        self.assertIn(f"Cannot load atlas page image {second.name} in {atlas.name}", err)
+        self.assertFalse(failed.exists())
 
     def test_requests_stay_inside_the_image_folder(self):
         images = self.home / "images"

@@ -69,6 +69,12 @@ def find_art(source, skeleton, images=None, atlas=None):
     raise PreviewError("no atlas or images folder beside the file; pass --images or --atlas")
 
 
+def read_atlas(path):
+    # Spine's WebGL reader trims page names but keeps trailing space on regions.
+    # Keep blank lines, which separate pages, and the spaces inside each name.
+    return "\n".join(line.rstrip() for line in path.read_text(encoding="utf-8-sig").split("\n"))
+
+
 def find_runtime(explicit=None):
     path = explicit or os.environ.get("LAB_SPINE_RUNTIME")
     if not path:
@@ -209,13 +215,13 @@ def preview(args):
     if not clips or set(clips) - set(names):
         raise PreviewError(f"clip not found; available: {', '.join(names) or 'none'}")
     atlas, images = find_art(source, skeleton, args.images, args.atlas)
-    text = atlas.read_text(encoding="utf-8-sig") if atlas else loose_atlas(images)
+    text = read_atlas(atlas) if atlas else loose_atlas(images)
     runtime, browser, tool = find_runtime(args.runtime), headless_chrome.find_browser(args.browser), find_ffmpeg(args.ffmpeg)
     output = args.output.resolve()
     if output.exists():
         raise PreviewError(f"output already exists, choose a new folder: {output}")
     job = {"clips": clips, "fps": args.fps, "width": args.size[0], "height": args.size[1], "skin": args.skin,
-           "camera": args.camera, "background": args.background}
+           "camera": args.camera, "background": args.background, "atlasName": atlas.name if atlas else None}
     files = {"/": ((HERE / "page.html").read_bytes(), "text/html; charset=utf-8"),
              "/runtime.js": (runtime.read_bytes(), "text/javascript; charset=utf-8"),
              "/data/skeleton.json": (json.dumps(skeleton).encode(), "application/json"),

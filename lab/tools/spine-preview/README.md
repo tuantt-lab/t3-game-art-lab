@@ -8,6 +8,8 @@ python scripts/t3lab.py run spine-preview/preview examples/lantern/lantern-v2.js
 
 Thư mục `--output` phải chưa tồn tại. Ảnh được tìm theo thứ tự: `--images` hoặc `--atlas`, file `.atlas` cùng tên, rồi thư mục `images` ghi trong JSON.
 
+Khi đọc atlas, lệnh bỏ khoảng trắng cuối dòng, giữ dòng trống phân cách trang và giữ dấu cách, dấu tiếng Việt trong tên. Nếu ảnh trang không tải được, lệnh nêu tên file ảnh.
+
 ## Cần chuẩn bị
 
 | Thứ cần | Cách lấy | Chỉ đường dẫn |

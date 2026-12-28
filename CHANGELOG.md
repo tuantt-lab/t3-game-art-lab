@@ -15,6 +15,7 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 - Trang đánh dấu vẫn tua frame bằng phím ← và → sau khi bấm một nút. Phím cách vẫn bấm nút đang chọn.
 - `review-loop check` liệt kê tên clip khi thiếu `--clip`.
 - `spine-preview` không còn làm Windows ghi nhận một lần nhập sai mật khẩu mỗi lượt chạy. Chrome được đóng cùng mọi process con cả khi lệnh bị tắt ngang, và lượt sau dọn thư mục tạm còn sót. Script tự viết dùng được cùng cách mở này qua [`headless_chrome.py`](lab/tools/spine-preview/README.md#script-tự-viết).
+- `spine-preview` đọc atlas có khoảng trắng cuối tên vùng, giữ dấu cách và dấu tiếng Việt trong tên, và báo tên ảnh trang không tải được.
 
 ## 0.13.0 — 2026-12-24
 

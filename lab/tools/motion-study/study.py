@@ -1,7 +1,7 @@
 """Read the motion in Spine JSON exports: how a clip is timed, led and settled.
 
   study.py scan FOLDER            features used by every Spine JSON below FOLDER
-  study.py digest FILE [--anim]   a compact description of each clip, for learning
+  study.py digest FILE [--anim] [--fps N]   a compact description of each clip, for learning
 
 Input is the light JSON export only; no .spine, PSD, atlas or image is needed.
 Numbers describe the authored keys. Check evaluated curves, physics and meshes
@@ -95,7 +95,7 @@ def distance(a, b):
     return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
 
 
-def describe_track(rows, channel):
+def describe_track(rows, channel, fps=FPS):
     """Onset, range, overshoot, holds and seam of one track."""
     travel = [distance(a[1], b[1]) for a, b in zip(rows, rows[1:])]
     total = sum(travel)
@@ -115,23 +115,23 @@ def describe_track(rows, channel):
         past = (high - final) if final > start else (final - low) if final < start else 0.0
         if past > 1e-6 and abs(final - start) > 1e-6:
             overshoot.append(round(past / abs(final - start), 3))
-    return {"channel": channel, "keys": len(rows), "onsetFrame": round(onset * FPS, 2), "settleFrame": round(settle * FPS, 2),
-            "travel": round(total, 2), "fastest": [round(rows[fastest][0] * FPS, 2), round(rows[fastest + 1][0] * FPS, 2)],
-            "holdFrames": round(still * FPS, 2), "overshoot": max(overshoot, default=0),
+    return {"channel": channel, "keys": len(rows), "onsetFrame": round(onset * fps, 2), "settleFrame": round(settle * fps, 2),
+            "travel": round(total, 2), "fastest": [round(rows[fastest][0] * fps, 2), round(rows[fastest + 1][0] * fps, 2)],
+            "holdFrames": round(still * fps, 2), "overshoot": max(overshoot, default=0),
             "curves": {name: sum(row[2] == name for row in rows) for name in ("bezier", "linear", "stepped")},
             "closed": distance(rows[0][1], rows[-1][1]) < 1e-3}
 
 
-def digest_clip(clip, limit=12):
+def digest_clip(clip, limit=12, fps=FPS):
     times = list(key_times({k: v for k, v in clip.items()}))
     duration = max(times, default=0.0)
-    on_grid = sum(abs(t * FPS - round(t * FPS)) < 0.02 for t in times)
+    on_grid = sum(abs(t * fps - round(t * fps)) < 0.02 for t in times)
     bones, ranked = {}, []
     for bone, timelines in (clip.get("bones") or {}).items():
         tracks = []
         for channel, fields in BONE_CHANNELS.items():
             if timelines.get(channel):
-                track = describe_track(samples(timelines[channel], channel, fields), channel)
+                track = describe_track(samples(timelines[channel], channel, fields), channel, fps)
                 if track:
                     tracks.append(track)
         if tracks:
@@ -140,11 +140,11 @@ def digest_clip(clip, limit=12):
     # Frames where many tracks have a key are the beats the artist actually staged.
     count = {}
     for t in times:
-        frame = round(t * FPS)
+        frame = round(t * fps)
         count[frame] = count.get(frame, 0) + 1
     beats = sorted(sorted(count, key=lambda f: (-count[f], f))[:8])
     busiest = sorted(bones, key=lambda b: -sum(t["keys"] for t in bones[b]))[:limit]
-    return {"durationFrames": round(duration * FPS, 2), "keys": len(times),
+    return {"durationFrames": round(duration * fps, 2), "keys": len(times),
             "onFrameGrid": round(on_grid / len(times), 3) if times else None,
             "movingBones": len(bones), "beats": [{"frame": f, "keys": count[f]} for f in beats],
             "order": [{"bone": b, "onsetFrame": o} for o, _, b in sorted(ranked)[:limit]],
@@ -152,11 +152,11 @@ def digest_clip(clip, limit=12):
             "other": {k: len(v) for k, v in clip.items() if k not in ("bones",) and v}}
 
 
-def digest(data, only=None):
+def digest(data, only=None, fps=FPS):
     clips = {name: clip for name, clip in (data.get("animations") or {}).items() if not only or name in only}
-    return {"spine": data["skeleton"].get("spine"), "fpsAssumed": FPS, "bones": len(data["bones"]),
+    return {"spine": data["skeleton"].get("spine"), "fpsAssumed": fps, "bones": len(data["bones"]),
             "slots": len(data.get("slots") or []), "features": features(data),
-            "clips": {name: digest_clip(clip) for name, clip in clips.items()},
+            "clips": {name: digest_clip(clip, fps=fps) for name, clip in clips.items()},
             "notEvaluated": ["curve shape", "physics", "mesh deform", "draw order", "final look"]}
 
 
@@ -183,6 +183,7 @@ def main(argv=None):
     b = sub.add_parser("digest")
     b.add_argument("file", type=Path)
     b.add_argument("--anim", action="append", help="clip name; repeat for several")
+    b.add_argument("--fps", type=float, default=FPS, help="frames per second the clips were authored at; default 30")
     args = parser.parse_args(argv)
     if args.command == "scan":
         result = scan(args.folder)
@@ -193,7 +194,9 @@ def main(argv=None):
         missing = set(args.anim or ()) - set(data.get("animations") or {})
         if missing:
             parser.error("no such clip: " + ascii(sorted(missing)))
-        result = digest(data, set(args.anim or ()))
+        if args.fps <= 0:
+            parser.error("--fps must be above 0")
+        result = digest(data, set(args.anim or ()), fps=args.fps)
     print(json.dumps(result, indent=1))
     return 0
 

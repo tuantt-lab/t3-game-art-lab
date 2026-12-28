@@ -55,6 +55,14 @@ class StudyTests(unittest.TestCase):
         clip = study.digest_clip({"bones": {"arm": {"rotate": [{"value": 0}, {"time": 0.0500, "value": 1}]}}})
         self.assertEqual(clip["onFrameGrid"], 0.5)
 
+    def test_frame_rate(self):
+        rows = [{"value": 0}, {"time": 0.5, "value": 0}, {"time": 1, "value": 9}]
+        clip = study.digest_clip({"bones": {"arm": {"rotate": rows}}}, fps=60)
+        self.assertEqual(clip["order"], [{"bone": "arm", "onsetFrame": 30.0}])
+        self.assertEqual(clip["durationFrames"], 60.0)
+        self.assertEqual(study.digest_clip({"bones": {"arm": {"rotate": rows}}})["order"], [{"bone": "arm", "onsetFrame": 15.0}])
+        self.assertEqual(study.digest({"skeleton": {"spine": "4.2.43"}, "bones": []}, fps=60)["fpsAssumed"], 60)
+
     def test_command_line(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
@@ -66,7 +74,11 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(json.loads(out.stdout)["files"], 1)
             out = subprocess.run([sys.executable, tool, "digest", str(base / "nhân vật.json")], capture_output=True, check=True)
             self.assertIn("hit", json.loads(out.stdout)["clips"])
-            for bad in ([str(base / "other.json")], [str(base / "nhân vật.json"), "--anim", "không"]):
+            out = subprocess.run([sys.executable, tool, "digest", str(base / "nhân vật.json"), "--fps", "60"],
+                                 capture_output=True, check=True)
+            self.assertEqual(json.loads(out.stdout)["fpsAssumed"], 60)
+            for bad in ([str(base / "other.json")], [str(base / "nhân vật.json"), "--anim", "không"],
+                        [str(base / "nhân vật.json"), "--fps", "0"], [str(base / "nhân vật.json"), "--fps", "-2"]):
                 self.assertEqual(subprocess.run([sys.executable, tool, "digest", *bad], capture_output=True).returncode, 2)
 
 

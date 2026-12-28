@@ -59,6 +59,8 @@ The assistant loads only the skill that matches the current job.
 
 ## Real limits
 
+The tools do not open or control Spine, Photoshop, After Effects or Unity.
+
 | App | Can | Cannot |
 | --- | --- | --- |
 | Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED`, and with marks lists the parts a changed constraint can move |
@@ -71,7 +73,7 @@ The assistant loads only the skill that matches the current job.
 - `png-check/sequence` needs an alpha channel. Without one it stops after the canvas and frame number checks.
 - Spine 4.3 is not supported yet; the command names the version it found.
 - The tools find faults that can be measured. They do not judge beauty, and no reported fault does not mean the clip is good.
-- The samples are small and were made for this repository: a lantern with nine bones and a glow. There is no character sample yet.
+- The samples made for this repository include a [treasure chest](../examples/chest/README.md), a [lantern](../examples/lantern/README.md) and a [glow sequence](../examples/glow-sequence/README.md).
 - CI runs the tests on Windows, macOS and Linux. The installer covers Windows and macOS. Clip preview has only been tried on Windows.
 - The skills are based on official documentation and common practice. Menus can differ between app versions, so check in the person's own app.
 

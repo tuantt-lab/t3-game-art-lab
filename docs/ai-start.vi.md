@@ -59,6 +59,8 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 
 ## Giới hạn thật
 
+Công cụ không mở hay điều khiển Spine, Photoshop, After Effects hoặc Unity.
+
 | Ứng dụng | Làm được | Không làm được |
 | --- | --- | --- |
 | Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED`, có file dấu thì liệt kê phần mà constraint đã đổi có thể kéo |
@@ -71,7 +73,7 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 - `png-check/sequence` cần kênh alpha. Thiếu alpha thì lệnh dừng sau phần kiểm khung ảnh và số frame.
 - Spine 4.3 chưa đọc được, lệnh sẽ báo rõ phiên bản.
 - Công cụ tìm lỗi đo được. Chúng không chấm đẹp xấu, và không báo lỗi không có nghĩa là clip hay.
-- Các mẫu chạy thử nhỏ và do repo tự tạo: một đèn lồng chín xương và một quầng sáng. Chưa có mẫu nhân vật.
+- Các mẫu tạo riêng cho repo gồm [rương kho báu](../examples/chest/README.md), [đèn lồng](../examples/lantern/README.md) và [chuỗi quầng sáng](../examples/glow-sequence/README.md).
 - CI chạy test trên Windows, macOS và Linux. Bộ cài có cho Windows và macOS. Xem trước clip mới chạy thử trên Windows.
 - Skill dựa trên tài liệu chính thức và cách làm chung. Menu có thể khác theo phiên bản ứng dụng, nên kiểm lại trong máy người dùng.
 

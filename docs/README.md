@@ -6,6 +6,7 @@
 - [Cài và cập nhật](getting-started.md)
 - [Câu hỏi thường gặp](getting-started.md#câu-hỏi-thường-gặp) và [xử lý lỗi cài đặt](getting-started.md#xử-lý-lỗi-cài-đặt)
 - [Vòng soát clip Spine trên mẫu đèn lồng](../examples/lantern/README.md)
+- [Mẫu rương kho báu từ PSD đến Spine, sprite sheet và kiểm prefab Unity](../examples/chest/README.md)
 - [Ví dụ chạy thử](../examples/README.md)
 
 ## Theo công việc

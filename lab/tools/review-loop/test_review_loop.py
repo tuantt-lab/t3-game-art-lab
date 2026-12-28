@@ -316,6 +316,30 @@ class CommandTests(unittest.TestCase):
         self.assertIn(loop.sha256(source), html)
         self.assertNotIn("/*DATA*/", html)
 
+    def test_page_refuses_missing_video_without_writing_page(self):
+        source = LANTERN / "lantern-v2.json"
+        folder = self.preview(source)
+        (folder / "clip.mp4").unlink()
+        command = ("page", source, "--clip", "gust", "--loop", "--preview", folder)
+        for with_errors in ((), ("--with-errors",)):
+            with self.subTest(with_errors=with_errors):
+                code, _, err = self.run_loop(*command, *with_errors)
+                self.assertEqual(code, 2)
+                self.assertIn("clip.mp4", err)
+                self.assertFalse((folder / "review.html").exists())
+
+    def test_page_refuses_video_directory_without_overwriting_page(self):
+        source = LANTERN / "lantern-v2.json"
+        folder = self.preview(source)
+        (folder / "clip.mp4").unlink()
+        (folder / "clip.mp4").mkdir()
+        page = folder / "review.html"
+        page.write_text("original page", encoding="utf-8")
+        code, _, err = self.run_loop("page", source, "--clip", "gust", "--loop", "--preview", folder)
+        self.assertEqual(code, 2)
+        self.assertIn("clip.mp4", err)
+        self.assertEqual(page.read_text(encoding="utf-8"), "original page")
+
     @unittest.skipUnless(CHROME, "set LAB_REVIEW_CHROME to a Chromium executable")
     def test_page_keyboard_shortcuts_after_a_button_click(self):
         source = LANTERN / "lantern-v2.json"

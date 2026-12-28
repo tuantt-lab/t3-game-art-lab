@@ -118,6 +118,8 @@ def do_page(args) -> int:
         raise LoopError(f"{args.preview} has no preview of {args.clip!r}: {error}") from None
     if report["sourceSha256"] != sha256(args.source):
         raise LoopError(f"{args.preview} shows another version of {args.source.name}; make the preview again")
+    if not (args.preview / video).is_file():
+        raise LoopError(f"preview video is missing or not a file: {args.preview / video}; make the preview again")
     args.fps = report["fps"]
     findings = report_checks(rig, args)
     errors = [item for item in findings if item["level"] == "error"]

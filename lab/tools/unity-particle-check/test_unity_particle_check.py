@@ -179,7 +179,7 @@ class PrefabTests(unittest.TestCase):
             + b"\r\n" + b"x" * 12000)
         (folder / "Orphan.png.meta").write_text(f"guid: {MISSING}\n", encoding="utf-8")
         index = Project(self.root)
-        self.assertEqual(index.resolve(MATERIAL), ("asset", folder))
+        self.assertEqual(index.resolve(MATERIAL), ("asset", folder.resolve()))
         self.assertEqual(index.resolve(MISSING), ("unresolved", None))
 
     def test_index_progress_goes_once_to_stderr(self):

@@ -8,6 +8,54 @@
       "kind": "json",
       "teaches": "Two-bone example with a single rotation timeline.",
       "tags": ["spine", "timeline"]
+    },
+    {
+      "path": "chest/chest.json",
+      "sha256": "e7e07b780fef573672e5e21dc51324101d5e165e5cdb368c0c561189d70acd0b",
+      "bytes": 74455,
+      "kind": "json",
+      "teaches": "A constraint-free Spine 4.2 rig and one-shot opening clip.",
+      "tags": ["spine", "rig", "timeline"]
+    },
+    {
+      "path": "chest/chest.psd",
+      "sha256": "f6bbffab95d36b8f74f2bae3331934701709525ebcfd1dbb6213bd9517b22717",
+      "bytes": 720414,
+      "kind": "psd",
+      "teaches": "Separated chest art in editable pixel layers and groups.",
+      "tags": ["photoshop", "layers"]
+    },
+    {
+      "path": "chest/chest-faults.psd",
+      "sha256": "5ec39abb4f723ab1971086b1048c5a164959602603b0128553cb2d14ce03bd67",
+      "bytes": 725530,
+      "kind": "psd",
+      "teaches": "Three deliberate warnings for layer structure inspection.",
+      "tags": ["photoshop", "layers", "faults"]
+    },
+    {
+      "path": "chest/burst-sheet/sheet.png",
+      "sha256": "8cd2d8912d5ba9568b570c1f80b2a4fba24471f186e3247d7338288e66684e73",
+      "bytes": 116840,
+      "kind": "png",
+      "teaches": "Sixteen illustrated burst poses packed with consistent padding.",
+      "tags": ["vfx", "sprite-sheet"]
+    },
+    {
+      "path": "chest/burst-sheet/sheet.json",
+      "sha256": "a1d39f2751cdca7e6629ca2bea57595aae6818e295a9088a98b33f1b12b7f2a5",
+      "bytes": 2197,
+      "kind": "json",
+      "teaches": "Frame rectangles and timing for the chest burst sheet.",
+      "tags": ["vfx", "sprite-sheet"]
+    },
+    {
+      "path": "chest/unity/gold-dust.prefab",
+      "sha256": "04d306360e3d60015f9a79d7dc42de280a298cfb595271495eba5655adb349e3",
+      "bytes": 3593,
+      "kind": "prefab",
+      "teaches": "A one-shot Unity particle burst with an empty renderer material slot.",
+      "tags": ["unity", "particles", "faults"]
     }
   ]
 }

@@ -35,12 +35,16 @@ class Hygiene(unittest.TestCase):
 
     def test_rejects(self):
         for name in ("art/hero.PSD", "x/sample.spine", "lab/work/a.txt", "lab/library/b.json", "a/.env",
-                     "id_rsa", "lab/workflows/rig/hero.png", "docs/contributors/shot.jpg"):
+                     "id_rsa", "lab/workflows/rig/hero.png", "docs/contributors/shot.jpg", "examples/chest/another.psd",
+                     "examples/chest/unity/unrelated.png"):
             with self.subTest(name):
                 self.assertTrue(self.errors(name))
 
     def test_accepts(self):
-        for name in ("lab/tools/a.py", "docs/assets/banner.svg", "lab/docs/work.md", "docs/assets/flow.png", "examples/lantern/images/body.png"):
+        for name in ("lab/tools/a.py", "docs/assets/banner.svg", "lab/docs/work.md", "docs/assets/flow.png",
+                     "examples/lantern/images/body.png", "examples/chest/images/body.png",
+                     "examples/chest/burst-sheet/sheet.png", "examples/chest/unity/gold-star.png",
+                     "examples/chest/chest.psd", "examples/chest/chest-faults.psd"):
             with self.subTest(name):
                 self.assertEqual(self.errors(name), [])
 
@@ -53,6 +57,7 @@ class Hygiene(unittest.TestCase):
         large = b"x" * (check_hygiene.MAX_BYTES + 1)
         self.assertTrue(self.errors("a.json", large))
         self.assertTrue(self.errors("docs/assets/flow.png", large))
+        self.assertTrue(self.errors("examples/chest/chest.psd", large))
         self.assertEqual(self.errors("docs/assets/demo.webp", large), [])
         self.assertTrue(self.errors("docs/assets/demo.webp", b"x" * (check_hygiene.MAX_DEMO_BYTES + 1)))
 
@@ -142,11 +147,16 @@ class Translations(unittest.TestCase):
         self.assertEqual(english, vietnamese)
         self.assertEqual(len(english[1]), 17)
         english, vietnamese = self.parts("README.md"), self.parts("README.vi.md")
-        self.assertEqual(english[1], vietnamese[1])
+        self.assertEqual(english, vietnamese)
         install = [[line for line in page[0] if " plugin " in line] for page in (english, vietnamese)]
         self.assertEqual(*install)
         self.assertGreaterEqual(len(install[0]), 4)
-        npm = [re.findall(r"^npm .*", (SCRIPTS.parent / name).read_text(encoding="utf-8"), re.M) for name in ("README.md", "README.vi.md")]
+
+    def test_lantern_preview_setup_matches(self):
+        npm = [
+            re.findall(r"^npm .*", (SCRIPTS.parent / name).read_text(encoding="utf-8"), re.M)
+            for name in ("examples/lantern/README.en.md", "examples/lantern/README.md")
+        ]
         self.assertEqual(*npm)
         self.assertTrue(npm[0])
 

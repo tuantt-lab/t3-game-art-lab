@@ -33,7 +33,8 @@ Lệnh trả mã 1. Chạy lại với `lantern-v2.json` thì kết quả là `c
 Bước này cần [Spine Runtime, trình duyệt và FFmpeg](../../lab/tools/spine-preview/README.md#cần-chuẩn-bị). Chưa có thì sang bước 3 với file dấu mẫu.
 
 ```sh
-python scripts/t3lab.py run spine-preview/preview examples/lantern/lantern-v2.json --output review-v2
+npm install --prefix spine-runtime "@esotericsoftware/spine-webgl@~4.2.0"
+python scripts/t3lab.py run spine-preview/preview examples/lantern/lantern-v2.json --output review-v2 --runtime spine-runtime/node_modules/@esotericsoftware/spine-webgl/dist/iife/spine-webgl.js
 python scripts/t3lab.py run review-loop/loop page examples/lantern/lantern-v2.json --clip gust --loop --preview review-v2
 ```
 

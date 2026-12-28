@@ -27,19 +27,27 @@ class Image:
     height: int
     rgba: bytes
     has_alpha: bool  # the file stores transparency, whatever the values are
+    depth: int = 8
 
     @property
     def alpha(self) -> bytes:
-        return self.rgba[3::4]
+        size = self.depth // 8
+        return self.rgba[3 * size::4 * size]
 
 
-def chunks(data: bytes, name: str):
+def chunks(data: bytes, name: str, *, strict=False):
     cursor = len(SIGNATURE)
     while cursor + 8 <= len(data):
         size, kind = struct.unpack(">I4s", data[cursor:cursor + 8])
         body = data[cursor + 8:cursor + 8 + size]
         if len(body) != size:
             break
+        if strict:
+            end = cursor + 8 + size
+            if end + 4 > len(data):
+                break
+            if zlib.crc32(body, zlib.crc32(kind)) != int.from_bytes(data[end:end + 4], "big"):
+                raise PngError(f"{name}: damaged {kind!r} chunk checksum")
         yield kind, body
         if kind == b"IEND":
             return
@@ -76,13 +84,13 @@ def unfilter(raw: bytes, stride: int, height: int, step: int, name: str) -> byte
     return bytes(out)
 
 
-def read(path) -> Image:
+def read(path, *, native=False, max_dimension=None) -> Image:
     path = Path(path)
     data = path.read_bytes()
     if not data.startswith(SIGNATURE):
         raise PngError(f"{path.name}: not a PNG file")
     header, palette, clear, packed = None, b"", None, []
-    for kind, body in chunks(data, path.name):
+    for kind, body in chunks(data, path.name, strict=native):
         if kind == b"IHDR" and len(body) == 13:
             header = struct.unpack(">IIBBBBB", body)
         elif kind == b"PLTE":
@@ -91,47 +99,72 @@ def read(path) -> Image:
             clear = body
         elif kind == b"IDAT":
             packed.append(body)
+        elif native and kind == b"acTL":
+            raise PngError(f"{path.name}: animated PNG; export individual frames")
     if header is None:
         raise PngError(f"{path.name}: no header")
-    width, height, depth, color, _, _, interlaced = header
-    if not width or not height or (color == 3 and not palette):
+    width, height, depth, color, compression, filters, interlaced = header
+    if not width or not height or compression or filters or (color == 3 and not palette):
         raise PngError(f"{path.name}: damaged header")
+    if max_dimension is not None and max(width, height) > max_dimension:
+        raise PngError(f"{path.name}: canvas exceeds {max_dimension} pixels per side")
     if color not in CHANNELS or interlaced or depth not in (8, 16) or (color == 3 and depth != 8):
         raise PngError(f"{path.name}: {depth}-bit color type {color}{', interlaced' if interlaced else ''} is not supported; "
                        "export 8-bit RGBA without interlacing")
     count, size = CHANNELS[color], depth // 8
+    stride = width * count * size
+    expected = (stride + 1) * height
     try:
-        raw = zlib.decompress(b"".join(packed))
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(b"".join(packed), expected + 1)
     except zlib.error as error:
         raise PngError(f"{path.name}: damaged image data ({error})") from None
-    flat = unfilter(raw, width * count * size, height, count * size, path.name)
-    if size == 2:
-        flat = flat[::2]
-    rgba = bytearray(b"\xff") * (width * height * 4)
+    if not decoder.eof or len(raw) != expected or decoder.unused_data:
+        raise PngError(f"{path.name}: damaged image data length")
+    flat = unfilter(raw, stride, height, count * size, path.name)
+    rgba = bytearray(b"\xff") * (width * height * 4 * size)
     if color == 3:
-        table = [bytes((palette[i::3] + bytes(256))[:256]) for i in range(3)]
+        entries = len(palette) // 3
+        if (not 1 <= entries <= 256 or len(palette) % 3 or max(flat) >= entries
+                or (clear is not None and not 1 <= len(clear) <= entries)):
+            raise PngError(f"{path.name}: damaged palette or palette index")
+        table = [palette[i::3] + bytes(256 - entries) for i in range(3)]
         for channel in range(3):
             rgba[channel::4] = flat.translate(table[channel])
         if clear:
             rgba[3::4] = flat.translate((clear + b"\xff" * 256)[:256])
     else:
-        for channel in range(3):
-            rgba[channel::4] = flat[channel if count > 2 else 0::count]
-        if color in (4, 6):
-            rgba[3::4] = flat[count - 1::count]
-        elif clear:
-            # One color stands for "transparent" in files without an alpha channel.
-            key = clear[1::2] if size == 1 else clear[::2]
-            key = key if count == 3 else key * 3
-            for i in range(0, len(rgba), 4):
-                if rgba[i:i + 3] == key:
-                    rgba[i + 3] = 0
-    return Image(width, height, bytes(rgba), color in (4, 6) or clear is not None)
+        rgba = bytearray(flat) if color == 6 else rgba
+        if color != 6:
+            channels = (0, 0, 0, 1) if color == 4 else (0, 1, 2) if color == 2 else (0, 0, 0)
+            for target, source in enumerate(channels):
+                for byte in range(size):
+                    rgba[target * size + byte::4 * size] = flat[source * size + byte::count * size]
+        if clear is not None:
+            if color in (4, 6) or len(clear) != 2 * count or (size == 1 and any(clear[::2])):
+                raise PngError(f"{path.name}: damaged transparency key")
+            # Compare at source precision before reducing samples for existing checks.
+            key = clear[1::2] if size == 1 else clear
+            for index in range(width * height):
+                start = index * count * size
+                if flat[start:start + count * size] == key:
+                    alpha = (index * 4 + 3) * size
+                    rgba[alpha:alpha + size] = bytes(size)
+    if not native and size == 2:
+        rgba, depth = rgba[::2], 8
+    return Image(width, height, bytes(rgba), color in (4, 6) or clear is not None, depth)
 
 
-def box(image: Image):
+def box(image: Image, *, include_faint=False):
     """(left, top, right, bottom) of the visible pixels, right and bottom excluded, or None."""
-    seen, width = image.alpha.translate(SEEN), image.width
+    if include_faint:
+        alpha = image.alpha
+        if image.depth == 16:
+            alpha = bytes(high | low for high, low in zip(alpha, image.rgba[7::8]))
+        seen = alpha.translate(bytes([0]) + bytes([1]) * 255)
+    else:
+        seen = image.alpha.translate(SEEN)
+    width = image.width
     first, last = seen.find(1), seen.rfind(1)
     if first < 0:
         return None

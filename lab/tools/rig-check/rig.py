@@ -101,7 +101,8 @@ def idle_bones(data) -> list[str]:
         if slot in slots:
             busy.add(index[slots[slot]])
         if item.get("type") in ("mesh", "path", "clipping", "boundingbox"):
-            busy.update(bone for vertex in pose.influences(item) for bone, _, _, weight in vertex if bone is not None and weight > 0)
+            vertices = pose.influences(item, allow_uv_mismatch=item.get("type") == "mesh")
+            busy.update(bone for vertex in vertices for bone, _, _, weight in vertex if bone is not None and weight > 0)
     for kind in CONSTRAINTS:
         for item in data.get(kind) or []:
             busy.update(index[name] for name in [*(item.get("bones") or []), item.get("bone"), item.get("target")] if name in index)
@@ -116,7 +117,8 @@ def check_meshes(data) -> list[dict]:
     skins = [skin["name"] for skin in data.get("skins") or [] if skin["name"] != "default"]
     out = {}
     for skin in [None, *skins]:
-        for item in checks.mesh_structure(pose.Rig(data, skin)):
+        rig = pose.Rig(data, skin, allow_uv_mismatch=True)
+        for item in checks.mesh_structure(rig, report_invalid=True):
             text = f"{item['parts'][0]}/{item['message']}"
             out.setdefault(text, finding(item["level"], item["kind"], f"skin {skin}, {text}" if skin else text))
     return list(out.values())
@@ -192,8 +194,9 @@ def inspect(data, images: Path | None, fps: float) -> list[dict]:
 
 
 def summary(data, fps) -> list[str]:
-    rig, meshes = pose.Rig(data), [item for *_, item in attachments(data) if item.get("type") == "mesh"]
-    parsed = [pose.influences(item) for item in meshes]
+    rig = pose.Rig(data, allow_uv_mismatch=True)
+    meshes = [item for *_, item in attachments(data) if item.get("type") == "mesh"]
+    parsed = [pose.influences(item, allow_uv_mismatch=True) for item in meshes]
     weighted = [vertices for vertices in parsed if any(bone is not None for vertex in vertices for bone, *_ in vertex)]
     most = max((len(vertex) for vertices in weighted for vertex in vertices), default=0)
     lines = [f"{len(data['bones'])} bones, {len(data.get('slots') or [])} slots, {len(data.get('skins') or [])} skin(s), "

@@ -7,7 +7,7 @@ T3 cung cấp các skill hỗ trợ art, animation, VFX và công việc kỹ th
 | Skill | Dùng khi |
 | --- | --- |
 | [`t3-help`](.agents/skills/t3-help/SKILL.md) | Tìm hướng dẫn cài đặt và sử dụng |
-| [`t3-review-loop`](.agents/skills/t3-review-loop/SKILL.md) | Làm hoặc sửa clip Spine theo vòng: soát bằng số, xem 1×, gắn ghi chú với đúng bản và khung, chỉ sửa chỗ đó, bàn giao |
+| [`t3-review-loop`](.agents/skills/t3-review-loop/SKILL.md) | Làm hoặc sửa clip Spine theo vòng: demo 1× khi cần chốt hướng, soát bằng số, gắn ghi chú với đúng bản và khung, chỉ sửa chỗ đó, bàn giao |
 | [`t3-animation-fundamentals`](.agents/skills/t3-animation-fundamentals/SKILL.md) | Lập ý chuyển động, chọn timing, spacing và pose chính, tìm chỗ làm clip yếu. Tra [easing và thời lượng cho UI game](.agents/skills/t3-animation-fundamentals/references/ui-motion-easing.md). |
 | [`t3-spine-rigging`](.agents/skills/t3-spine-rigging/SKILL.md) | Chia mảnh, đặt xương, dựng mesh và weight, sắp draw order, dọn key và kiểm trước khi xuất Spine 4.2 |
 | [`t3-art-direction`](.agents/skills/t3-art-direction/SKILL.md) | Vẽ thêm hoặc sửa art cho hợp với art có sẵn của game, kiểm ở đúng cỡ hiển thị |

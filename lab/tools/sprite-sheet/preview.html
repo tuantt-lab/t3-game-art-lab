@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite sheet preview</title>
+<style>
+  body { font: 1rem system-ui, sans-serif; color: #eee; background: #222; margin: 1.5rem; }
+  main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+  figure { margin: 0; max-width: 100%; overflow: auto; }
+  figcaption { margin: .5rem 0; }
+  canvas { display: block; image-rendering: pixelated; }
+  .dark { background: #151515; }
+  .light { background: #fafafa; }
+  .checker { background: repeating-conic-gradient(#888 0 25%, #bbb 0 50%) 0 / 16px 16px; }
+</style>
+<h1>Sprite sheet preview</h1>
+<p><button type="button" disabled>Pause</button> <output aria-live="off"></output></p>
+<main>
+  <figure><figcaption>Dark</figcaption><canvas class="dark"></canvas></figure>
+  <figure><figcaption>Light</figcaption><canvas class="light"></canvas></figure>
+  <figure><figcaption>Checkerboard</figcaption><canvas class="checker"></canvas></figure>
+</main>
+<script>
+  const {fps, canvas: [width, height], offset: [offsetLeft, offsetTop], rects} = @CONFIG@;
+  const contexts = Array.from(document.querySelectorAll("canvas"), canvas => {
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    return ctx;
+  });
+  const readout = document.querySelector("output");
+  const button = document.querySelector("button");
+  const sheet = new Image();
+  let playing = true;
+  let elapsed = 0;
+  let started = 0;
+  let current = -1;
+  let animation;
+
+  function draw(index) {
+    if (index === current) return;
+    current = index;
+    const [x, y, w, h] = rects[index];
+    for (const ctx of contexts) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(sheet, x, y, w, h, offsetLeft, offsetTop, w, h);
+    }
+    readout.value = `1× · ${fps} fps · frame ${index + 1} / ${rects.length}`;
+  }
+
+  function tick(now) {
+    draw(Math.floor((elapsed + Math.max(0, now - started)) * fps / 1000) % rects.length);
+    animation = requestAnimationFrame(tick);
+  }
+
+  button.onclick = () => {
+    playing = !playing;
+    button.textContent = playing ? "Pause" : "Play";
+    if (playing) {
+      started = performance.now();
+      animation = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(animation);
+      elapsed += performance.now() - started;
+    }
+  };
+  sheet.onload = () => {
+    draw(0);
+    started = performance.now();
+    button.disabled = false;
+    animation = requestAnimationFrame(tick);
+  };
+  sheet.onerror = () => { readout.value = "Could not load the embedded sprite sheet."; };
+  sheet.src = "data:image/png;base64,@PNG@";
+</script>

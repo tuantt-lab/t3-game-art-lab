@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](ai-start.vi.md)
 
-The repository has two parts. **Skills** are Markdown files that explain how to do each kind of work. **Tools** are Python commands that read files exported from Spine, or PNG files, and report what needs a look. Neither part opens or drives Spine, Photoshop, After Effects or Unity. Answer people in their own language.
+**Skills** are Markdown guides for each kind of work. **Tools** are Python commands that check Spine exports and PNGs, inspect Photoshop layers and Unity particle prefabs, and pack, split or preview PNG sprite sheets. Answer people in their own language.
 
 ## Verify the tools
 
@@ -29,13 +29,13 @@ If the skills are not installed, open the file in the middle column and follow i
 | Plan a new clip, find where a clip is weak, choose timing for UI | [t3-animation-fundamentals](../t3/.agents/skills/t3-animation-fundamentals/SKILL.md) | `motion-study/study` reads the key rhythm |
 | Paint more art, or change art, so it fits the game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | None, a person has to look |
 | Build an effect in layers, find a flash or a clipped edge | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
-| Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | `png-check/cutout` |
-| Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
+| Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | [`psd-check/psd`](../lab/tools/psd-check/README.md), `png-check/cutout` |
+| Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | [`sprite-sheet/sheet`](../lab/tools/sprite-sheet/README.md) |
 | Expressions, Render Queue, PNG sequences from After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
 | Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline and UI tweens in Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
 | Import and play Spine in Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | A script that lists particle problems from an inventory; making the inventory means running C# in the Unity Editor |
+| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | [`unity-particle-check/particles`](../lab/tools/unity-particle-check/README.md) reads text prefabs, and the bundled collector makes an inventory in the Editor |
 | Mobile textures, organizing Unity assets | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
 | Move assets through several apps | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
 | Large files in Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
@@ -59,19 +59,21 @@ The assistant loads only the skill that matches the current job.
 
 ## Real limits
 
+The tools do not open or control Spine, Photoshop, After Effects or Unity.
+
 | App | Can | Cannot |
 | --- | --- | --- |
 | Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED`, and with marks lists the parts a changed constraint can move |
-| Photoshop | Explain splitting and export, check exported PNG files | Read PSD files, cut images apart, paint what was hidden |
+| Photoshop | Inspect PSD and PSB layer structure, explain splitting and export, check exported PNG files | Decode Photoshop pixels, cut images apart, paint what was hidden |
 | After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
-| Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
+| Unity | Inspect locally serialized particles in text prefabs, explain setup and checks, review an Editor inventory | Resolve inherited prefab settings, run the game or measure performance |
 
 - Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks follows what each constraint reads. `OUTSIDE ... may have moved` means a changed input can reach an unmarked part: undo it, or have a person look at those frames. It is not proof that the part moved. `MAYBE` is the same for a marked part. `ROUNDED` means differences no larger than export rounding were left out; have a person look if a nearly straight IK limb is involved.
 - Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`. `brief` and `compare` have no such option: `compare` finds unmarked changes in every skin, but prints `MISSED` for a marked change that only shows in another skin.
 - `png-check/sequence` needs an alpha channel. Without one it stops after the canvas and frame number checks.
 - Spine 4.3 is not supported yet; the command names the version it found.
 - The tools find faults that can be measured. They do not judge beauty, and no reported fault does not mean the clip is good.
-- The samples are small and were made for this repository: a lantern with nine bones and a glow. There is no character sample yet.
+- The samples made for this repository include a [treasure chest](../examples/chest/README.md), a [lantern](../examples/lantern/README.md) and a [glow sequence](../examples/glow-sequence/README.md).
 - CI runs the tests on Windows, macOS and Linux. The installer covers Windows and macOS. Clip preview has only been tried on Windows.
 - The skills are based on official documentation and common practice. Menus can differ between app versions, so check in the person's own app.
 

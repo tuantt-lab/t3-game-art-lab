@@ -316,6 +316,30 @@ class CommandTests(unittest.TestCase):
         self.assertIn(loop.sha256(source), html)
         self.assertNotIn("/*DATA*/", html)
 
+    def test_page_refuses_missing_video_without_writing_page(self):
+        source = LANTERN / "lantern-v2.json"
+        folder = self.preview(source)
+        (folder / "clip.mp4").unlink()
+        command = ("page", source, "--clip", "gust", "--loop", "--preview", folder)
+        for with_errors in ((), ("--with-errors",)):
+            with self.subTest(with_errors=with_errors):
+                code, _, err = self.run_loop(*command, *with_errors)
+                self.assertEqual(code, 2)
+                self.assertIn("clip.mp4", err)
+                self.assertFalse((folder / "review.html").exists())
+
+    def test_page_refuses_video_directory_without_overwriting_page(self):
+        source = LANTERN / "lantern-v2.json"
+        folder = self.preview(source)
+        (folder / "clip.mp4").unlink()
+        (folder / "clip.mp4").mkdir()
+        page = folder / "review.html"
+        page.write_text("original page", encoding="utf-8")
+        code, _, err = self.run_loop("page", source, "--clip", "gust", "--loop", "--preview", folder)
+        self.assertEqual(code, 2)
+        self.assertIn("clip.mp4", err)
+        self.assertEqual(page.read_text(encoding="utf-8"), "original page")
+
     @unittest.skipUnless(CHROME, "set LAB_REVIEW_CHROME to a Chromium executable")
     def test_page_keyboard_shortcuts_after_a_button_click(self):
         source = LANTERN / "lantern-v2.json"
@@ -372,6 +396,34 @@ document.body.dataset.keys = [right, afterRight, left, afterLeft, space, note, n
         source = LANTERN / "lantern-v2.json"
         for mark in ({"frames": [90, 200], "parts": ["tassel"], "note": ""}, {"frames": [1, 2], "parts": ["door"], "note": ""}):
             self.assertEqual(self.run_loop("brief", source, self.saved(source, "changes", [mark]))[0], 2)
+
+    def test_commands_accept_names_with_spaces_and_accents(self):
+        # Artists name files like "đèn lồng 2.json" and keep them in folders with spaces.
+        work = self.home / "đèn lồng" / "bản xem trước"
+        work.mkdir(parents=True)
+        source = work / "đèn lồng 2.json"
+        data = json.loads((LANTERN / "lantern-v2.json").read_text(encoding="utf-8"))
+        source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+        code, out, err = self.run_loop("check", source, "--clip", "gust", "--loop")
+        self.assertEqual(code, 0, err)
+
+        (work / "clip.mp4").write_bytes(b"video")
+        (work / "preview.json").write_text(json.dumps({
+            "sourceSha256": loop.sha256(source), "fps": 30, "size": [480, 720], "view": [-330, -910, 660, 990],
+            "media": {"gust": {"video": "clip.mp4"}}}), encoding="utf-8")
+        code, _, err = self.run_loop("page", source, "--clip", "gust", "--loop", "--preview", work, "--lang", "en")
+        self.assertEqual(code, 0, err)
+        html = (work / "review.html").read_text(encoding="utf-8")
+        self.assertIn(loop.sha256(source), html)
+        self.assertNotIn("/*DATA*/", html)
+
+        out_dir = self.home / "bản giao" / "đèn lồng"
+        code, _, err = self.run_loop("handoff", source, "--clip", "gust", "--loop", "--images", LANTERN / "images",
+                                     "--output", out_dir, "--approval", self.saved(source, "approved"))
+        self.assertEqual(code, 0, err)
+        self.assertIn(loop.sha256(source), (out_dir / "HANDOFF.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(list((out_dir / "images").iterdir())), 5)
 
     def test_inputs_are_not_changed(self):
         data = skeleton()

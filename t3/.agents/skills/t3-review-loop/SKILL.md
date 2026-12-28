@@ -19,7 +19,9 @@ Done when each line can be checked by looking at the clip or the file.
 
 Work on a new file beside the original and keep every earlier version. Block the main poses first, then timing, then the parts that follow. For editing keys as numbers, use the helpers in `lab/tools/animation-authoring`.
 
-## 3. Check before anyone looks
+## 3. Show a direction demo, then check the agreed clip
+
+If the direction is still open, render the draft at 1x using step 4. Watch it once to check that the intended clip plays and the main poses and timing are readable. Share the video for direction feedback. Run the checks below after the person agrees on the direction, before making the review page.
 
 ```sh
 t3lab run review-loop/loop check FILE.json --clip CLIP --loop
@@ -38,7 +40,7 @@ t3lab run spine-preview/preview FILE.json --anim CLIP --output REVIEW_FOLDER
 t3lab run review-loop/loop page FILE.json --clip CLIP --loop --preview REVIEW_FOLDER --lang en
 ```
 
-The page is in Vietnamese without `--lang en`. Watch the video yourself first. Then give the person `REVIEW_FOLDER/review.html`. They stop on a frame, draw a box, write a note and download `FILE-marks.json`, or press Approve and download `FILE-approval.json`. If the preview tools are missing, say so. A still image does not show timing.
+For a direction demo, use the first command and share the 1x MP4. For frame notes and approval, use both commands. The page is in Vietnamese without `--lang en`. Watch the video yourself first. Then give the person `REVIEW_FOLDER/review.html`. They stop on a frame, draw a box, write a note and download `FILE-marks.json`, or press Approve and download `FILE-approval.json`. If the preview tools are missing, say so. A still image does not show timing.
 
 ## 5. Change only what was marked
 
@@ -48,7 +50,7 @@ t3lab run review-loop/loop brief FILE.json FILE-marks.json
 
 Read the note next to the frame, then use [notes to edits](references/notes-to-edits.md) to find the cause. Edit the listed bones inside the listed frames and save a new file. A bone that also moves an unmarked part stays as it is. When the note cannot be met inside the marks, stop and ask for a wider mark.
 
-A note belongs to the version the person watched. If it came as text without marks, find that file first, then answer in one line with the version, clip, frames and part you understood, what will change and what stays. Wait for a yes when any of these is a guess. A frame number read from a video counts at the video's frame rate, so convert it when the clip uses another one.
+A note belongs to the version the person watched. Before editing from visual feedback, find that version and confirm your reading in one line with the clip, frames and part, what will change and what stays. Wait for the person's confirmation before editing. A frame number read from a video counts at the video's frame rate, so convert it when the clip uses another one.
 
 ## 6. Prove the rest did not move
 

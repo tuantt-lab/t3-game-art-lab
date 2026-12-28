@@ -1,5 +1,7 @@
 # Ví dụ chạy thử
 
+**[Mẫu rương kho báu](chest/README.md)** gồm art nhiều lớp, clip Spine, chuỗi nổ sáng, sprite sheet và prefab hạt Unity.
+
 **[Mẫu đèn lồng](lantern/README.md)** chạy trọn vòng soát, đánh dấu, sửa và bàn giao một clip Spine.
 
 **[Mẫu chuỗi frame](glow-sequence/README.md)** cho thấy cách tìm frame thiếu, chớp sáng và hiệu ứng bị cắt mép.
@@ -20,7 +22,7 @@ Kết quả JSON có clip `tilt` với `durationFrames` bằng `30.0` ở `fpsAs
 python scripts/t3lab.py run refs --root examples --catalog examples/catalog.json verify
 ```
 
-Kết quả `verify: 1/1 đúng` xác nhận kích thước và SHA-256 của `spine-tilt.json` khớp danh mục. [Cách dùng danh mục](../lab/refs/README.md)
+Lệnh xác nhận kích thước và SHA-256 của các file khớp danh mục. [Cách dùng danh mục](../lab/refs/README.md)
 
 ## Làm một fade trong After Effects
 

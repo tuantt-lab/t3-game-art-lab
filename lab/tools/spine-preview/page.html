@@ -28,12 +28,22 @@ window.addEventListener("error", event => failed(event.message));
   const gl = context.gl;
   const renderer = new spine.SceneRenderer(canvas, context);
   const assets = new spine.AssetManager(context, "/data/");
-  assets.loadJson("skeleton.json");
-  assets.loadTextureAtlas("skeleton.atlas");
-  await assets.loadAll();
-  const atlas = assets.require("skeleton.atlas");
+  const [json, text] = await Promise.all([
+    fetch("/data/skeleton.json").then(response => response.json()),
+    fetch("/data/skeleton.atlas").then(response => response.text()),
+  ]);
+  const atlas = new spine.TextureAtlas(text);
+  await Promise.all(atlas.pages.map(async page => {
+    const url = page.name.split("/").map(encodeURIComponent).join("/");
+    const source = job.atlasName ? ` in ${job.atlasName}` : "";
+    const texture = await new Promise((resolve, reject) => {
+      assets.loadTexture(url, (_, loaded) => resolve(loaded),
+        () => reject(new Error(`Cannot load atlas page image ${page.name}${source}`)));
+    });
+    page.setTexture(texture);
+  }));
   const pma = atlas.pages.some(page => page.pma);
-  const data = new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas)).readSkeletonData(assets.require("skeleton.json"));
+  const data = new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas)).readSkeletonData(json);
 
   const start = name => {
     const skeleton = new spine.Skeleton(data);

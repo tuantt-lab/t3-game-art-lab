@@ -18,7 +18,10 @@ ART = {".psd", ".psb", ".spine", ".skel", ".aep", ".blend", ".fbx", ".ai", ".mp4
        ".unitypackage", ".ttf", ".otf"}
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tga", ".tif", ".tiff", ".exr", ".psb"}
 # Small illustrations for the documentation, and the art of the runnable samples.
-IMAGE_HOMES = ("docs/assets/", "examples/lantern/images/", "examples/glow-sequence/")
+IMAGE_HOMES = ("docs/assets/", "examples/lantern/images/", "examples/glow-sequence/",
+               "examples/chest/images/", "examples/chest/burst-sheet/")
+SAMPLE_SOURCES = {"examples/chest/chest.psd", "examples/chest/chest-faults.psd"}
+SAMPLE_IMAGES = {"examples/chest/unity/gold-star.png"}
 LOCAL_DATA = re.compile(r"^lab/(library|work|outputs|dist)/")
 PRIVATE_FILE = re.compile(r"(^|/)(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|settings\.local\.json)$")
 SECRET = re.compile(
@@ -39,9 +42,9 @@ def inspect(name: str, data: bytes) -> tuple[list[str], list[str]]:
     notes: list[str] = []
     if LOCAL_DATA.match(name):
         errors.append("local data folder")
-    if Path(name).suffix.lower() in ART:
+    if Path(name).suffix.lower() in ART and name not in SAMPLE_SOURCES:
         errors.append("art, font or archive file")
-    elif Path(name).suffix.lower() in IMAGES and not name.startswith(IMAGE_HOMES):
+    elif Path(name).suffix.lower() in IMAGES and name not in SAMPLE_IMAGES and not name.startswith(IMAGE_HOMES):
         errors.append("image outside docs/assets/ or the samples in examples/ (see lab/refs for reference catalogs)")
     if PRIVATE_FILE.search(name):
         errors.append("private configuration file")

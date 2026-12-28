@@ -18,6 +18,15 @@ def kinds(data, images=None):
     return {item["kind"]: item["message"] for item in rig.inspect(data, images, 30)}
 
 
+def square_mesh(**patch):
+    data = {"skeleton": {"spine": "4.2.00"}, "bones": [{"name": "root"}],
+            "slots": [{"name": "shape", "bone": "root", "attachment": "shape"}]}
+    mesh = {"type": "mesh", "vertices": [0, 0, 2, 0, 2, 2, 0, 2], "uvs": [0, 0, 1, 0, 1, 1, 0, 1],
+            "triangles": [0, 1, 2, 0, 2, 3], "hull": 4, **patch}
+    data["skins"] = [{"name": "default", "attachments": {"shape": {"shape": mesh}}}]
+    return data
+
+
 class RigCheckTests(unittest.TestCase):
     def command(self, *args):
         out, err = io.StringIO(), io.StringIO()
@@ -64,6 +73,28 @@ class RigCheckTests(unittest.TestCase):
         data = skeleton()
         data["skins"][0]["attachments"]["body"]["body"]["vertices"][4] = 0.7
         self.assertIn("vertices [0]", kinds(data)["mesh-weight-sum"])
+
+    def test_mesh_hull_must_match_boundary_edges_in_order(self):
+        self.assertEqual(kinds(square_mesh()), {})
+        self.assertEqual(kinds(square_mesh(triangles=[2, 1, 0, 3, 2, 0])), {})
+        self.assertIn("unexpected boundary edges [(0, 3), (2, 3)]", kinds(square_mesh(hull=3))["mesh-hull"])
+        self.assertIn("expected boundary edges [(0, 3), (1, 2)]",
+                      kinds(square_mesh(triangles=[0, 1, 3, 0, 3, 2]))["mesh-hull"])
+
+    def test_mesh_triangle_reports_bad_indices_and_zero_area(self):
+        data = square_mesh(vertices=[0, 0, 1, 0, 2, 0, 0, 2], triangles=[0, 1, 2, 0, 2, 9, 3])
+        found = rig.inspect(data, None, 30)
+        self.assertEqual([item["kind"] for item in found[:3]], ["mesh-triangle", "mesh-triangle", "mesh-triangle-area"])
+        self.assertIn("triangle 1 (0, 2, 9)", found[0]["message"])
+        self.assertIn("triangle 2 (3,)", found[1]["message"])
+        self.assertIn("triangle 0 (0, 1, 2)", found[2]["message"])
+
+    def test_mesh_uv_count_identifies_first_missing_pair_or_extra_value(self):
+        self.assertIn("vertex 3 is the first", kinds(square_mesh(uvs=[0, 0, 1, 0, 1, 1, 0]))["mesh-uv-count"])
+        weighted = [1, 0, 0, 0, 1, 1, 0, 2, 0, 1, 1, 0, 2, 2, 1, 1, 0, 0, 2, 1]
+        data = square_mesh(vertices=weighted, uvs=[0, 0, 1, 0, 1, 1, 0, 1, 1])
+        self.assertIn("UV entry 8 has no vertex", kinds(data)["mesh-uv-count"])
+        self.assertTrue(any("4 vertices, 1 weighted" in line for line in rig.summary(data, 30)))
 
     def test_weights_of_every_skin(self):
         data = skeleton()

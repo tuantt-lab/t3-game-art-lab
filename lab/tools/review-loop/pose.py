@@ -112,22 +112,36 @@ def triangles(attachment):
     return [tuple(flat[i:i + 3]) for i in range(0, len(flat) - 2, 3)]
 
 
-def influences(attachment):
+def influences(attachment, *, allow_uv_mismatch=False):
     """Per vertex: [(bone index or None, x, y, weight)]. None means the slot's own bone."""
     values = attachment.get("vertices") or []
     count = int(attachment.get("vertexCount", len(attachment.get("uvs") or []) // 2))
     if len(values) == count * 2:
         return [[(None, values[i], values[i + 1], 1.0)] for i in range(0, len(values), 2)]
+    try:
+        out = weighted_vertices(values)
+    except RigError:
+        # A mismatched UV list can also belong to an unweighted x/y list.
+        if allow_uv_mismatch and len(values) % 2 == 0:
+            return [[(None, x, y, 1.0)] for x, y in zip(values[::2], values[1::2])]
+        raise
+    if len(out) != count and not allow_uv_mismatch:
+        raise RigError(f"mesh should have {count} vertices but has {len(out)}")
+    return out
+
+
+def weighted_vertices(values):
     out, cursor = [], 0
     while cursor < len(values):
-        size = int(values[cursor])
+        size = values[cursor]
+        if not isinstance(size, (int, float)) or size < 1 or size >= len(values) or size != int(size):
+            raise RigError("weighted mesh vertices are cut short")
+        size = int(size)
         chunk = values[cursor + 1:cursor + 1 + size * 4]
         if size < 1 or len(chunk) != size * 4:
             raise RigError("weighted mesh vertices are cut short")
         out.append([(int(chunk[i]), chunk[i + 1], chunk[i + 2], chunk[i + 3]) for i in range(0, len(chunk), 4)])
         cursor += 1 + size * 4
-    if len(out) != count:
-        raise RigError(f"mesh should have {count} vertices but has {len(out)}")
     return out
 
 
@@ -160,7 +174,7 @@ def deform(keys, time):
 
 
 class Rig:
-    def __init__(self, data: dict, skin: str | None = None):
+    def __init__(self, data: dict, skin: str | None = None, *, allow_uv_mismatch=False):
         self.data = data
         self.bones = data["bones"]
         self.slots = data.get("slots") or []
@@ -179,7 +193,8 @@ class Rig:
             if entry.get("name") in ("default", skin):
                 for slot, items in (entry.get("attachments") or {}).items():
                     self.attachments.setdefault(slot, {}).update(items)
-        self.parsed = {(slot, name): influences(item) for slot, items in self.attachments.items()
+        self.parsed = {(slot, name): influences(item, allow_uv_mismatch=allow_uv_mismatch)
+                       for slot, items in self.attachments.items()
                        for name, item in items.items() if item.get("type") == "mesh"}
         for (slot, name), vertices in self.parsed.items():
             if any(bone is not None and not 0 <= bone < len(self.bones) for vertex in vertices for bone, *_ in vertex):
@@ -295,7 +310,12 @@ class Rig:
                     for x, y in ((-w, -h), (-w, h), (w, h), (w, -h))]
         if kind != "mesh":
             return []
-        offset = self._deform(clip, slot, name, time)
+        return self.mesh_points(slot, name, world, self._deform(clip, slot, name, time))
+
+    def mesh_points(self, slot, name, world, offset=None):
+        """World points of a mesh, including attachments that are not shown."""
+        bone = self.slots[self.slot_index[slot]]["bone"]
+        own = world[self.bone_index[bone]]
         points, cursor = [], 0
         for vertex in self.parsed[slot, name]:
             px = py = 0.0
@@ -303,7 +323,8 @@ class Rig:
                 if offset:
                     x, y = x + offset(cursor), y + offset(cursor + 1)
                 cursor += 2
-                wx, wy = place(own if index is None else world[index], x, y)
+                a, b, c, d, wx, wy = own if index is None else world[index]
+                wx, wy = a * x + b * y + wx, c * x + d * y + wy
                 px, py = px + wx * weight, py + wy * weight
             points.append((px, py))
         return points

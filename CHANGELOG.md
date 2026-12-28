@@ -9,6 +9,7 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 - Thêm [trang cho trợ lý AI đọc trước](docs/ai-start.md): việc nào dùng skill nào, lệnh tự kiểm và giới hạn.
 - Thêm ba skill: chia rig và dọn key Spine, làm art hợp với game, dựng hiệu ứng theo lớp. Mở rộng skill animation, Photoshop và vòng soát.
 - Thêm `rig-check` để soát rig Spine và `png-check` để soát chuỗi frame hiệu ứng, mảnh ảnh đã tách. Thêm mẫu quầng sáng để chạy thử.
+- `rig-check` cảnh báo cạnh viền không khớp thứ tự đỉnh, báo lỗi tam giác có chỉ số sai hoặc bị xẹp, và đỉnh thiếu cặp UV hoặc UV bị thừa.
 - `review-loop check` báo hiệu ứng chớp sáng trong một frame. `compare` chạy được khi không có file dấu.
 - `review-loop compare` báo khi phần đã đánh dấu bị đổi ảnh, blend mode, kích thước, lưới hoặc tư thế gốc. Dấu chỉ cho phép đổi chuyển động trong khung đã đánh dấu; đổi ảnh bằng key trong khung đó vẫn hợp lệ.
 - `review-loop compare` có file dấu báo khi IK, transform, path hoặc physics constraint có thể kéo phần không được đánh dấu, kèm khung, constraint và nguyên nhân, rồi thoát 1. Trước đây lệnh vẫn đạt. Key thừa và lệch do làm tròn khi export không bị báo. Rig không có constraint cho kết quả như cũ.

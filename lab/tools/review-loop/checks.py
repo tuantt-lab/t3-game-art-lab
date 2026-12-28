@@ -6,6 +6,7 @@ the motion is good.
 """
 from __future__ import annotations
 
+from collections import Counter
 from statistics import median
 
 import layers
@@ -50,15 +51,28 @@ def travel(a, b):
     return max((((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 for (x0, y0), (x1, y1) in zip(a, b)), default=0.0)
 
 
-def mesh_structure(rig):
+def mesh_structure(rig, *, report_invalid=False):
     out = []
+    world = rig.world({}, 0) if report_invalid and rig.parsed else None
     for (slot, name), vertices in rig.parsed.items():
         item = rig.attachments[slot][name]
         used = set()
-        for triangle in pose.triangles(item):
-            if len(triangle) != 3 or not all(0 <= i < len(vertices) for i in triangle):
-                raise pose.RigError(f"{slot}/{name}: triangle {triangle} points outside the vertex list")
+        faces = pose.triangles(item)
+        flat = item.get("triangles") or []
+        if report_invalid and len(flat) % 3:
+            faces.append(tuple(flat[len(faces) * 3:]))
+        valid = []
+        for number, triangle in enumerate(faces):
+            if len(triangle) != 3 or not all(type(i) is int and 0 <= i < len(vertices) for i in triangle):
+                message = f"{name}: triangle {number} {triangle} needs three vertex indices from 0 to {len(vertices) - 1}"
+                if not report_invalid:
+                    raise pose.RigError(f"{slot}/{message}")
+                out.append(finding("error", "mesh-triangle", slot, (0, 0), message))
+                continue
             used.update(triangle)
+            valid.append((number, triangle))
+        if report_invalid:
+            out.extend(mesh_geometry(rig, slot, name, item, len(vertices), valid, len(faces), world))
         loose = sorted(set(range(len(vertices))) - used)
         if loose:
             out.append(finding("warn", "mesh-unused-vertex", slot, (0, 0), f"{name}: vertices {loose[:8]} belong to no triangle"))
@@ -66,6 +80,56 @@ def mesh_structure(rig):
         if wrong:
             out.append(finding("error", "mesh-weight-sum", slot, (0, 0), f"{name}: weights do not add up to 1 at vertices {wrong[:8]}"))
     return out
+
+
+def mesh_geometry(rig, slot, name, item, count, valid, face_count, world):
+    def error(kind, message):
+        return finding("error", kind, slot, (0, 0), f"{name}: {message}")
+
+    def warn(kind, message):
+        return finding("warn", kind, slot, (0, 0), f"{name}: {message}")
+
+    uvs = item.get("uvs") or []
+    if len(uvs) != 2 * count:
+        pairs = len(uvs) // 2
+        if len(uvs) < 2 * count:
+            detail = f"vertex {pairs} is the first without a full UV pair"
+        else:
+            detail = f"UV entry {2 * count} has no vertex"
+        yield error("mesh-uv-count", f"{len(uvs)} UV values for {count} vertices; {detail}")
+
+    vertices = rig.parsed[slot, name]
+    if all(vertex[0][0] is None for vertex in vertices):
+        points = [(vertex[0][1], vertex[0][2]) for vertex in vertices]
+    elif not any(limit.startswith("inherit ") for limit in rig.limits):
+        points = rig.mesh_points(slot, name, world)
+    else:
+        points = []  # The sampler cannot place weighted vertices with these inherit modes.
+    if points:
+        for number, triangle in valid:
+            a, b, c = (points[index] for index in triangle)
+            span = max((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 for p, q in ((a, b), (b, c), (c, a)))
+            if abs(area(points, triangle)) <= 1e-12 * span:
+                yield error("mesh-triangle-area", f"triangle {number} {triangle} has zero area in the setup pose")
+
+    hull = item.get("hull")
+    if type(hull) is not int or not 3 <= hull <= count:
+        yield warn("mesh-hull", f"hull {hull!r} must name the first 3 to {count} vertices (starting at vertex 0)")
+    elif len(valid) == face_count:
+        # Spine 4.2 stores the polygon hull at the beginning of the vertex list.
+        # Compare undirected edges to allow either winding and concave outlines.
+        edges = Counter(tuple(sorted((a, b))) for _, (i, j, k) in valid for a, b in ((i, j), (j, k), (k, i)))
+        boundary = {edge for edge, uses in edges.items() if uses == 1}
+        expected = {(i, i + 1) for i in range(hull - 1)} | {(0, hull - 1)}
+        if expected != boundary:
+            absent = sorted(expected - boundary)
+            extra = sorted(boundary - expected)
+            details = ([f"expected boundary edges {absent[:4]}"] if absent else [])
+            details += [f"unexpected boundary edges {extra[:4]}"] if extra else []
+            yield warn("mesh-hull", "; ".join(details))
+        excess = sorted(edge for edge, uses in edges.items() if uses > 2)
+        if excess:
+            yield warn("mesh-hull", f"edges {excess[:4]} belong to more than two triangles")
 
 
 def mesh_folds(rig, frames):

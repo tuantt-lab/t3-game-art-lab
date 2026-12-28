@@ -13,3 +13,5 @@ description: Prepare layered Photoshop assets for games and animation. Split tex
 Use the [Generator and Export As reference](references/generator-export-as.md) for layer exports and [Actions and Batch](references/batch-actions.md) to process multiple source files. For atlas packing or alpha and color checks, use `t3-2d-art-prep`.
 
 When an exported layer will be used in another application, confirm the file format, pivot or origin, and alpha mode with `t3-cross-app-handoff`.
+
+Use `t3lab run psd-check/psd FILE.psd` from the Lab repository to inspect PSD or PSB layer structure and identify export risks before opening Photoshop.

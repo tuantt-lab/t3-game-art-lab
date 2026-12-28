@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](ai-start.vi.md)
 
-The repository has two parts. **Skills** are Markdown files that explain how to do each kind of work. **Tools** are Python commands that read files exported from Spine, or PNG files, and report what needs a look. Neither part opens or drives Spine, Photoshop, After Effects or Unity. Answer people in their own language.
+The repository has two parts. **Skills** are Markdown files that explain how to do each kind of work. **Tools** are Python commands that check Spine JSON, PNGs and PSD or PSB layer structure. Neither part opens or drives Spine, Photoshop, After Effects or Unity. Answer people in their own language.
 
 ## Verify the tools
 
@@ -29,7 +29,7 @@ If the skills are not installed, open the file in the middle column and follow i
 | Plan a new clip, find where a clip is weak, choose timing for UI | [t3-animation-fundamentals](../t3/.agents/skills/t3-animation-fundamentals/SKILL.md) | `motion-study/study` reads the key rhythm |
 | Paint more art, or change art, so it fits the game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | None, a person has to look |
 | Build an effect in layers, find a flash or a clipped edge | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
-| Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | `png-check/cutout` |
+| Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | [`psd-check/psd`](../lab/tools/psd-check/README.md), `png-check/cutout` |
 | Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
 | Expressions, Render Queue, PNG sequences from After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
 | Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
@@ -62,7 +62,7 @@ The assistant loads only the skill that matches the current job.
 | App | Can | Cannot |
 | --- | --- | --- |
 | Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED`, and with marks lists the parts a changed constraint can move |
-| Photoshop | Explain splitting and export, check exported PNG files | Read PSD files, cut images apart, paint what was hidden |
+| Photoshop | Inspect PSD and PSB layer structure, explain splitting and export, check exported PNG files | Decode Photoshop pixels, cut images apart, paint what was hidden |
 | After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
 | Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
 

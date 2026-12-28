@@ -30,6 +30,11 @@
       ],
       "scope": "Check PNG frame sequences and separated layers."
     },
+    "psd-check": {
+      "workflow": "tools/psd-check/README.md",
+      "entrypoints": ["tools/psd-check/psd.py"],
+      "scope": "Inspect PSD and PSB layer structure and flag export risks without decoding image pixels."
+    },
     "animation": {
       "workflow": "workflows/adaptive-animation/README.md",
       "entrypoints": [

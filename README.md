@@ -10,7 +10,7 @@
 
 It is for artists, animators and VFX artists on 2D games. You do not need to write code: the assistant reads the guides and runs commands on files you export, and you look at the picture and decide.
 
-The tools check exported Spine 4.2 JSON and PNG files. For Photoshop, After Effects and Unity you mostly get written guides. Nothing here opens or drives these apps, generates art, or judges whether motion looks good. [Current limits](#current-limits)
+The tools check exported Spine 4.2 JSON and PNG files and [inspect PSD and PSB layer structure](lab/tools/psd-check/README.md). Nothing here opens or drives these apps, generates art, or judges whether motion looks good. [Current limits](#current-limits)
 
 ## Try it in a minute
 

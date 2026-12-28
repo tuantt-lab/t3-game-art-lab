@@ -2,7 +2,7 @@
 
 [English](ai-start.md) · **Tiếng Việt**
 
-Repo gồm hai phần. **Skill** là file Markdown hướng dẫn cách làm từng loại việc, viết bằng tiếng Anh. **Công cụ** là lệnh Python đọc file xuất ra từ Spine hoặc file PNG rồi báo chỗ cần xem. Không phần nào mở hay điều khiển Spine, Photoshop, After Effects, Unity. Trả lời người dùng bằng ngôn ngữ của họ.
+Repo gồm hai phần. **Skill** là file Markdown hướng dẫn cách làm từng loại việc, viết bằng tiếng Anh. **Công cụ** là lệnh Python soát JSON Spine, PNG và cấu trúc layer PSD hoặc PSB. Không phần nào mở hay điều khiển Spine, Photoshop, After Effects, Unity. Trả lời người dùng bằng ngôn ngữ của họ.
 
 ## Tự kiểm
 
@@ -29,7 +29,7 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | Lập ý clip mới, tìm chỗ clip yếu, chọn nhịp cho UI | [t3-animation-fundamentals](../t3/.agents/skills/t3-animation-fundamentals/SKILL.md) | `motion-study/study` đọc nhịp key |
 | Vẽ thêm hoặc sửa art cho hợp với game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | Không có, cần người nhìn |
 | Dựng hiệu ứng theo lớp, tìm chỗ chớp hoặc bị cắt | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
-| Tách chữ, logo, mảnh từ art có sẵn, xuất layer Photoshop | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | `png-check/cutout` |
+| Tách chữ, logo, mảnh từ art có sẵn, xuất layer Photoshop | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | [`psd-check/psd`](../lab/tools/psd-check/README.md), `png-check/cutout` |
 | Đặt tên layer, đóng atlas, kiểm màu và alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
 | Expression, Render Queue, xuất chuỗi PNG từ After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
 | Viết script After Effects | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
@@ -62,7 +62,7 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 | Ứng dụng | Làm được | Không làm được |
 | --- | --- | --- |
 | Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED`, có file dấu thì liệt kê phần mà constraint đã đổi có thể kéo |
-| Photoshop | Hướng dẫn tách và xuất, soát PNG đã xuất | Đọc PSD, tự tách ảnh, vẽ bù |
+| Photoshop | Soát cấu trúc layer PSD và PSB, hướng dẫn tách và xuất, soát PNG đã xuất | Giải nén pixel Photoshop, tự tách ảnh, vẽ bù |
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
 | Unity | Hướng dẫn thiết lập và kiểm, soát bản kiểm kê particle bằng script | Chạy game, đo hiệu năng thay người dùng |
 

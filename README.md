@@ -10,7 +10,7 @@
 
 It is for artists, animators and VFX artists on 2D games. You do not need to write code: the assistant reads the guides and runs commands on files you export, and you look at the picture and decide.
 
-The Python tools check Spine 4.2 exports and rendered PNGs, [inspect PSD and PSB layers](lab/tools/psd-check/README.md), and [pack, split and preview PNG sprite sheets](lab/tools/sprite-sheet/README.md). The Unity workflow uses written guides and a particle inventory collected in the Editor. [Current limits](#current-limits)
+The Python tools check Spine 4.2 exports and rendered PNGs, [inspect PSD and PSB layers](lab/tools/psd-check/README.md), and [pack, split and preview PNG sprite sheets](lab/tools/sprite-sheet/README.md). For Unity, [inspect particle settings and asset references in text prefabs](lab/tools/unity-particle-check/README.md) before opening the Editor. [Current limits](#current-limits)
 
 ## Try it in a minute
 

@@ -1,6 +1,6 @@
 # Game Art Lab
 
-> Skills for 2D game art with Claude Code or Codex, from Spine rigs and animation to Photoshop, After Effects and Unity workflows. Python tools check Spine 4.2 exports, inspect PSD and PSB layers, check PNGs and prepare sprite sheets.
+> Skills for 2D game art with Claude Code or Codex, from Spine rigs and animation to Photoshop, After Effects and Unity workflows. Python tools check Spine 4.2 exports and PNGs, prepare sprite sheets, and inspect PSD and PSB layers or particles in Unity text prefabs.
 
 ## Start here
 
@@ -8,6 +8,7 @@
 - [README](README.md): who it is for, a one-minute try, and how to install
 - [PSD and PSB check](lab/tools/psd-check/README.md): inspect layer structure before export
 - [Sprite sheet](lab/tools/sprite-sheet/README.md): pack, split and preview PNG animations
+- [Unity particle check](lab/tools/unity-particle-check/README.md): inspect particles and renderer references in text prefabs
 
 ## Optional
 

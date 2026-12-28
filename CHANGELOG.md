@@ -20,6 +20,7 @@ Xem [phiên bản hiện hành](t3/VERSION) và [nhật ký T3](t3/CHANGELOG.md)
 - `spine-preview` đọc atlas có khoảng trắng cuối tên vùng, giữ dấu cách và dấu tiếng Việt trong tên, và báo tên ảnh trang không tải được.
 - Thêm `psd-check` để đọc cây layer PSD và PSB và soát điểm cần xem trước khi xuất.
 - Thêm `sprite-sheet` để ghép, tách và xem chuỗi PNG có alpha trên ba nền ở 1×.
+- Thêm `unity-particle-check` để soát particle, renderer và tham chiếu asset trong prefab Unity dạng text.
 
 ## 0.13.0 — 2026-12-24
 

@@ -40,6 +40,11 @@
       "entrypoints": ["tools/sprite-sheet/sheet.py"],
       "scope": "Pack, split and preview PNG sprite sheets with a shared crop."
     },
+    "unity-particle-check": {
+      "workflow": "tools/unity-particle-check/README.md",
+      "entrypoints": ["tools/unity-particle-check/particles.py"],
+      "scope": "Inspect particle systems, renderer settings and asset references in Unity text prefabs."
+    },
     "animation": {
       "workflow": "workflows/adaptive-animation/README.md",
       "entrypoints": [

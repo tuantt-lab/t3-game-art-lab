@@ -2,7 +2,7 @@
 
 [English](ai-start.md) · **Tiếng Việt**
 
-**Skill** là hướng dẫn Markdown bằng tiếng Anh cho từng loại việc. **Công cụ** là lệnh Python để soát file xuất từ Spine, đọc cấu trúc layer Photoshop và xử lý PNG, gồm ghép, tách và xem sprite sheet. Trả lời người dùng bằng ngôn ngữ của họ.
+**Skill** là hướng dẫn Markdown bằng tiếng Anh cho từng loại việc. **Công cụ** là lệnh Python để soát file xuất từ Spine và PNG, đọc cấu trúc layer Photoshop, kiểm particle trong prefab Unity và ghép, tách hoặc xem sprite sheet PNG. Trả lời người dùng bằng ngôn ngữ của họ.
 
 ## Tự kiểm
 
@@ -35,7 +35,7 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | Viết script After Effects | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline, tween UI trong Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
 | Nhập và phát Spine trong Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particle, vật liệu, shader, hiệu năng trong Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | Script tìm lỗi particle từ bản kiểm kê; muốn có bản kiểm kê phải chạy C# trong Unity Editor |
+| Particle, vật liệu, shader, hiệu năng trong Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | [`unity-particle-check/particles`](../lab/tools/unity-particle-check/README.md) đọc prefab dạng text, còn script đi kèm tạo bản kiểm kê trong Unity Editor |
 | Texture mobile, sắp xếp asset Unity | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
 | Chuyển asset qua nhiều ứng dụng | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
 | File lớn trong Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
@@ -64,7 +64,7 @@ Trợ lý chỉ nạp skill khớp với việc đang làm.
 | Spine | Đọc và soát JSON 4.2, so hai bản, tạo video 1× khi có Spine Runtime và FFmpeg | Đọc `.spine` hoặc `.skel`. Tính IK, transform, path, physics, linked mesh: `check` in `NOT CHECKED`, `compare` in `NOT PLAYED` hoặc `NOT COMPARED`, có file dấu thì liệt kê phần mà constraint đã đổi có thể kéo |
 | Photoshop | Soát cấu trúc layer PSD và PSB, hướng dẫn tách và xuất, soát PNG đã xuất | Giải nén pixel Photoshop, tự tách ảnh, vẽ bù |
 | After Effects | Hướng dẫn expression, script, render, soát chuỗi PNG đã render | Đọc `.aep`, xem trước composition |
-| Unity | Hướng dẫn thiết lập và kiểm, soát bản kiểm kê particle bằng script | Chạy game, đo hiệu năng thay người dùng |
+| Unity | Soát particle ghi trực tiếp trong prefab dạng text, hướng dẫn thiết lập và kiểm, soát bản kiểm kê Editor | Ghép dữ liệu prefab kế thừa, chạy game, đo hiệu năng |
 
 - Rig có IK hoặc constraint khác: `rig-check` vẫn soát ảnh, xương, weight, key của xương và slot. `review-loop` vẫn chạy nhưng vị trí các xương bị constraint kéo có thể sai, nên phần đó cần người xem. `compare` có file dấu lần theo những gì từng constraint đọc. `OUTSIDE ... may have moved` nghĩa là một đầu vào đã đổi có thể kéo phần không được đánh dấu: bỏ thay đổi đó, hoặc nhờ người xem đúng các khung ấy. Dòng này chưa chứng minh phần đó đã di chuyển. `MAYBE` có cùng nghĩa, cho phần đã đánh dấu. `ROUNDED` nghĩa là lệch không quá mức làm tròn khi export đã được bỏ qua; nếu có chân tay IK gần duỗi thẳng thì nhờ người xem.
 - Rig nhiều skin: `rig-check` soát mesh của mọi skin. `review-loop/loop check` soát một skin mỗi lần và in tên skin còn lại, chạy lại với `--skin TÊN`. `brief` và `compare` không có tuỳ chọn này: `compare` tìm thay đổi ngoài dấu ở mọi skin, nhưng in `MISSED` khi phần được đánh dấu chỉ đổi trong skin khác.

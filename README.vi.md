@@ -10,7 +10,7 @@
 
 Dành cho artist, animator và người làm VFX game 2D. Bạn không cần viết mã: trợ lý đọc hướng dẫn, chạy lệnh trên file bạn xuất ra, còn bạn xem hình và quyết định.
 
-Công cụ Python soát file xuất từ Spine 4.2 và PNG đã render, [đọc cấu trúc layer PSD và PSB](lab/tools/psd-check/README.md), đồng thời [ghép, tách và xem sprite sheet PNG](lab/tools/sprite-sheet/README.md). Phần Unity có hướng dẫn và công cụ soát bản kiểm kê particle lấy từ Editor. [Giới hạn hiện tại](#giới-hạn-hiện-tại)
+Công cụ Python soát file xuất từ Spine 4.2 và PNG đã render, [đọc cấu trúc layer PSD và PSB](lab/tools/psd-check/README.md), đồng thời [ghép, tách và xem sprite sheet PNG](lab/tools/sprite-sheet/README.md). Với Unity, có thể [soát thiết lập particle và tham chiếu asset trong prefab dạng text](lab/tools/unity-particle-check/README.md) trước khi mở Editor. [Giới hạn hiện tại](#giới-hạn-hiện-tại)
 
 ## Thử trong một phút
 

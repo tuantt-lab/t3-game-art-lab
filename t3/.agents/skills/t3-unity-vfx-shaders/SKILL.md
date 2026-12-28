@@ -13,3 +13,5 @@ Identify the Unity version, render pipeline, target hardware, and representative
 - Verify the result with the same scene, camera, and playback conditions. Record the platform and measurements. Check performance in a target build when available.
 
 Use the [URP Particle System example](references/particle-system-basics.md) to set up modules, materials, and sorting. See [material and atlas optimization](references/optimization.md) for compatibility checks, the profiling checklist, and the bundled read-only asset collector. Use `t3-vfx-layers` when the effect itself is weak, muddy or badly layered, and `t3-animation-fundamentals` for timing and readable motion.
+
+Use `t3lab run unity-particle-check/particles FILE.prefab --project PROJECT_ROOT` from the Lab repository to inspect serialized particle settings and asset references before opening Unity.

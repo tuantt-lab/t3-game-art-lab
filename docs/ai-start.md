@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](ai-start.vi.md)
 
-**Skills** are Markdown guides for each kind of work. **Tools** are Python commands for checking Spine exports, inspecting Photoshop layer structure and working with PNGs, including packing, splitting and previewing sprite sheets. Answer people in their own language.
+**Skills** are Markdown guides for each kind of work. **Tools** are Python commands that check Spine exports and PNGs, inspect Photoshop layers and Unity particle prefabs, and pack, split or preview PNG sprite sheets. Answer people in their own language.
 
 ## Verify the tools
 
@@ -35,7 +35,7 @@ If the skills are not installed, open the file in the middle column and follow i
 | Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline and UI tweens in Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |
 | Import and play Spine in Unity | [t3-spine-unity-runtime](../t3/.agents/skills/t3-spine-unity-runtime/SKILL.md) | |
-| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | A script that lists particle problems from an inventory; making the inventory means running C# in the Unity Editor |
+| Particles, materials, shaders and performance in Unity | [t3-unity-vfx-shaders](../t3/.agents/skills/t3-unity-vfx-shaders/SKILL.md) | [`unity-particle-check/particles`](../lab/tools/unity-particle-check/README.md) reads text prefabs, and the bundled collector makes an inventory in the Editor |
 | Mobile textures, organizing Unity assets | [t3-unity-mobile-textures](../t3/.agents/skills/t3-unity-mobile-textures/SKILL.md), [t3-unity-asset-organization](../t3/.agents/skills/t3-unity-asset-organization/SKILL.md) | |
 | Move assets through several apps | [t3-cross-app-handoff](../t3/.agents/skills/t3-cross-app-handoff/SKILL.md) | |
 | Large files in Git | [t3-git-lfs-assets](../t3/.agents/skills/t3-git-lfs-assets/SKILL.md) | |
@@ -64,7 +64,7 @@ The assistant loads only the skill that matches the current job.
 | Spine | Read and check 4.2 JSON, compare two versions, make a 1× video when a Spine runtime and FFmpeg are present | Read `.spine` or `.skel`. Evaluate IK, transform, path, physics or linked meshes: `check` prints `NOT CHECKED`, `compare` prints `NOT PLAYED` or `NOT COMPARED`, and with marks lists the parts a changed constraint can move |
 | Photoshop | Inspect PSD and PSB layer structure, explain splitting and export, check exported PNG files | Decode Photoshop pixels, cut images apart, paint what was hidden |
 | After Effects | Explain expressions, scripts and rendering, check a rendered PNG sequence | Read `.aep` files, preview a composition |
-| Unity | Explain setup and checks, review a particle inventory with a script | Run the game or measure performance for the person |
+| Unity | Inspect locally serialized particles in text prefabs, explain setup and checks, review an Editor inventory | Resolve inherited prefab settings, run the game or measure performance |
 
 - Rigs with IK or other constraints: `rig-check` still checks images, bones, weights, and bone and slot keys. `review-loop` still runs, but bones moved by a constraint may be in the wrong place, so a person has to look at that part. `compare` with marks follows what each constraint reads. `OUTSIDE ... may have moved` means a changed input can reach an unmarked part: undo it, or have a person look at those frames. It is not proof that the part moved. `MAYBE` is the same for a marked part. `ROUNDED` means differences no larger than export rounding were left out; have a person look if a nearly straight IK limb is involved.
 - Rigs with several skins: `rig-check` checks the meshes of every skin. `review-loop/loop check` checks one skin at a time and prints the names of the others; run it again with `--skin NAME`. `brief` and `compare` have no such option: `compare` finds unmarked changes in every skin, but prints `MISSED` for a marked change that only shows in another skin.

@@ -68,7 +68,7 @@ def number(name: str):
 
 
 def frames_in(folder: Path) -> list[Path]:
-    paths = [path for path in folder.iterdir() if path.suffix.lower() == ".png"]
+    paths = [path for path in folder.iterdir() if path.suffix.lower() == ".png" and path.is_file()]
     if not paths:
         raise pngs.PngError(f"{folder}: no PNG files")
     plain = sorted(path.name for path in paths if number(path.name) is None)

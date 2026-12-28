@@ -158,6 +158,18 @@ class SequenceTests(Folder):
         write(self.home / "note.png", 1, 1, bytes(4))
         self.assertIn("unlike note.png", self.command(sequence, self.home)[2])
 
+    def test_png_directories_do_not_count_as_frames(self):
+        (self.home / "shot_0002.png").mkdir()
+        code, _, err = self.command(sequence, self.home)
+        self.assertEqual(code, 2)
+        self.assertIn("no PNG files", err)
+
+        for number in (1, 3):
+            write(self.home / f"shot_{number:04}.png", 40, 40, square(40, 10, 12))
+        code, out, _ = self.command(sequence, self.home)
+        self.assertEqual(code, 1)
+        self.assertIn("no file for frame 2", out)
+
     def test_names_from_a_windows_rename(self):
         for number in (1, 2, 4):
             write(self.home / f"nổ lửa ({number}).png", 40, 40, square(40, 10, 12))

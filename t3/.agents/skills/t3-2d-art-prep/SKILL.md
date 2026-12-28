@@ -11,3 +11,5 @@ description: Prepare layers, sprites, and atlases for 2D games. Check naming, cr
 4. Compare the imported art on light and dark backgrounds. Use the [color and alpha reference](references/color-and-alpha.md) to check the export, texture importer, and material together.
 
 Use `t3-photoshop-assets` for Photoshop export commands, actions and splitting art into parts. Use `t3-art-direction` when new art has to match the game's style. Use `t3-unity-mobile-textures` when evaluating texture formats, mipmaps, and memory on mobile.
+
+Use `t3lab run sprite-sheet/sheet --help` from the Lab repository to pack, split or preview a PNG animation sheet with a shared crop.

@@ -1,12 +1,13 @@
 # Game Art Lab
 
-> Agent Skills and Python checking tools for 2D game art with Claude Code or Codex: Spine rigs and animation, VFX, Photoshop, After Effects and Unity. The tools read exported Spine 4.2 JSON, PNG files and PSD or PSB layer structure. They do not drive these apps, generate art, or judge whether motion looks good.
+> Skills for 2D game art with Claude Code or Codex, from Spine rigs and animation to Photoshop, After Effects and Unity workflows. Python tools check Spine 4.2 exports, inspect PSD and PSB layers, check PNGs and prepare sprite sheets.
 
 ## Start here
 
 - [Start page for AI assistants](docs/ai-start.md): which skill fits which job, commands with expected output, and limits
 - [README](README.md): who it is for, a one-minute try, and how to install
 - [PSD and PSB check](lab/tools/psd-check/README.md): inspect layer structure before export
+- [Sprite sheet](lab/tools/sprite-sheet/README.md): pack, split and preview PNG animations
 
 ## Optional
 

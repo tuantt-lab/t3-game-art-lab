@@ -2,7 +2,7 @@
 
 [English](ai-start.md) · **Tiếng Việt**
 
-Repo gồm hai phần. **Skill** là file Markdown hướng dẫn cách làm từng loại việc, viết bằng tiếng Anh. **Công cụ** là lệnh Python soát JSON Spine, PNG và cấu trúc layer PSD hoặc PSB. Không phần nào mở hay điều khiển Spine, Photoshop, After Effects, Unity. Trả lời người dùng bằng ngôn ngữ của họ.
+**Skill** là hướng dẫn Markdown bằng tiếng Anh cho từng loại việc. **Công cụ** là lệnh Python để soát file xuất từ Spine, đọc cấu trúc layer Photoshop và xử lý PNG, gồm ghép, tách và xem sprite sheet. Trả lời người dùng bằng ngôn ngữ của họ.
 
 ## Tự kiểm
 
@@ -30,7 +30,7 @@ Chưa cài skill thì mở thẳng file trong cột giữa và làm theo.
 | Vẽ thêm hoặc sửa art cho hợp với game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | Không có, cần người nhìn |
 | Dựng hiệu ứng theo lớp, tìm chỗ chớp hoặc bị cắt | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
 | Tách chữ, logo, mảnh từ art có sẵn, xuất layer Photoshop | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | [`psd-check/psd`](../lab/tools/psd-check/README.md), `png-check/cutout` |
-| Đặt tên layer, đóng atlas, kiểm màu và alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
+| Đặt tên layer, đóng atlas, kiểm màu và alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | [`sprite-sheet/sheet`](../lab/tools/sprite-sheet/README.md) |
 | Expression, Render Queue, xuất chuỗi PNG từ After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
 | Viết script After Effects | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline, tween UI trong Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |

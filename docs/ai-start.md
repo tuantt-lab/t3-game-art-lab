@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](ai-start.vi.md)
 
-The repository has two parts. **Skills** are Markdown files that explain how to do each kind of work. **Tools** are Python commands that check Spine JSON, PNGs and PSD or PSB layer structure. Neither part opens or drives Spine, Photoshop, After Effects or Unity. Answer people in their own language.
+**Skills** are Markdown guides for each kind of work. **Tools** are Python commands for checking Spine exports, inspecting Photoshop layer structure and working with PNGs, including packing, splitting and previewing sprite sheets. Answer people in their own language.
 
 ## Verify the tools
 
@@ -30,7 +30,7 @@ If the skills are not installed, open the file in the middle column and follow i
 | Paint more art, or change art, so it fits the game | [t3-art-direction](../t3/.agents/skills/t3-art-direction/SKILL.md) | None, a person has to look |
 | Build an effect in layers, find a flash or a clipped edge | [t3-vfx-layers](../t3/.agents/skills/t3-vfx-layers/SKILL.md) | `png-check/sequence` |
 | Split text, logos or parts out of existing art, export Photoshop layers | [t3-photoshop-assets](../t3/.agents/skills/t3-photoshop-assets/SKILL.md) | [`psd-check/psd`](../lab/tools/psd-check/README.md), `png-check/cutout` |
-| Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | |
+| Name layers, pack atlases, check color and alpha | [t3-2d-art-prep](../t3/.agents/skills/t3-2d-art-prep/SKILL.md) | [`sprite-sheet/sheet`](../lab/tools/sprite-sheet/README.md) |
 | Expressions, Render Queue, PNG sequences from After Effects | [t3-after-effects-basics](../t3/.agents/skills/t3-after-effects-basics/SKILL.md) | `png-check/sequence` |
 | Write After Effects scripts | [t3-after-effects-scripting](../t3/.agents/skills/t3-after-effects-scripting/SKILL.md) | |
 | Animator, Timeline and UI tweens in Unity | [t3-unity-animation](../t3/.agents/skills/t3-unity-animation/SKILL.md) | |

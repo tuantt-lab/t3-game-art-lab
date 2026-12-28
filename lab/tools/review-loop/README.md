@@ -16,6 +16,8 @@ python scripts/t3lab.py run review-loop/loop check examples/lantern/lantern-v1.j
 
 `page` cần thư mục do [`spine-preview`](../spine-preview/README.md) tạo ra. [Chạy trọn vòng trên mẫu đèn lồng](../../../examples/lantern/README.md)
 
+Khi cần chốt hướng, gửi video demo 1× sau khi xem nhanh. Khi hướng đã chốt, chạy `check` rồi tạo trang đánh dấu theo [vòng soát clip](../../../t3/.agents/skills/t3-review-loop/SKILL.md#3-show-a-direction-demo-then-check-the-agreed-clip).
+
 ## Máy soát tìm gì
 
 | Mã | Mức | Nghĩa |
